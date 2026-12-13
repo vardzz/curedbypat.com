@@ -1,4 +1,4 @@
-﻿import { Container } from "@/app/components/ui/Container";
+import { Container } from "@/app/components/ui/Container";
 import { SectionHeading } from "@/app/components/ui/SectionHeading";
 import { TechnicianCard } from "@/app/components/ui/TechnicianCard";
 import { technicians } from "@/app/content/technicians";

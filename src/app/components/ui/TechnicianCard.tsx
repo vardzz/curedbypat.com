@@ -1,4 +1,4 @@
-﻿import Image from "next/image";
+import Image from "next/image";
 import { BookingButton } from "@/app/components/ui/BookingButton";
 import { formatPeso } from "@/app/lib/format";
 import type { Technician } from "@/app/lib/types";
@@ -18,11 +18,11 @@ function getInitials(name: string): string {
 
 export function TechnicianCard({ technician }: TechnicianCardProps) {
   return (
-    <article className="flex flex-col justify-between rounded-lg border border-border bg-surface p-6 shadow-card">
+    <article className="border-border bg-surface shadow-card flex flex-col justify-between rounded-lg border p-6">
       <div className="space-y-4">
         <div className="flex items-center gap-4">
           {technician.photo ? (
-            <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-full border border-border bg-surface-muted">
+            <div className="border-border bg-surface-muted relative h-16 w-16 shrink-0 overflow-hidden rounded-full border">
               <Image
                 src={technician.photo}
                 alt={technician.name}
@@ -34,23 +34,23 @@ export function TechnicianCard({ technician }: TechnicianCardProps) {
           ) : (
             <div
               aria-hidden="true"
-              className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full border border-border bg-accent-soft font-serif text-xl font-semibold text-accent"
+              className="border-border bg-accent-soft text-accent flex h-16 w-16 shrink-0 items-center justify-center rounded-full border font-serif text-xl font-semibold"
             >
               {getInitials(technician.name)}
             </div>
           )}
 
           <div>
-            <span className="inline-block rounded-sm bg-surface-muted px-2 py-0.5 text-[11px] font-semibold tracking-[0.1em] text-ink-muted uppercase">
+            <span className="bg-surface-muted text-ink-muted inline-block rounded-sm px-2 py-0.5 text-[11px] font-semibold tracking-[0.1em] uppercase">
               {technician.title}
             </span>
-            <h3 className="mt-1 font-serif text-[1.375rem] leading-[1.25] font-semibold tracking-[-0.01em] text-ink sm:text-2xl">
+            <h3 className="text-ink mt-1 font-serif text-[1.375rem] leading-[1.25] font-semibold tracking-[-0.01em] sm:text-2xl">
               {technician.name}
             </h3>
           </div>
         </div>
 
-        <ul className="space-y-1.5 text-sm text-ink-muted">
+        <ul className="text-ink-muted space-y-1.5 text-sm">
           {technician.specialties.map((specialty) => (
             <li key={specialty} className="flex items-start gap-2">
               <span aria-hidden="true" className="text-accent">
@@ -62,13 +62,13 @@ export function TechnicianCard({ technician }: TechnicianCardProps) {
         </ul>
       </div>
 
-      <div className="mt-6 space-y-4 border-t border-border pt-4">
+      <div className="border-border mt-6 space-y-4 border-t pt-4">
         <div>
-          <p className="text-sm font-semibold text-ink">
+          <p className="text-ink text-sm font-semibold">
             Starts at {formatPeso(technician.startingPrice)}
           </p>
           {technician.priceLabel ? (
-            <p className="text-xs text-ink-muted">{technician.priceLabel}</p>
+            <p className="text-ink-muted text-xs">{technician.priceLabel}</p>
           ) : null}
         </div>
         <BookingButton

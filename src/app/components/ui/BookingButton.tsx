@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { siteConfig } from "@/app/content/site";
 import { trackBookClick } from "@/app/lib/analytics";

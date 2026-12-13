@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useEffect, useRef, useState } from "react";
 import { Menu, X } from "lucide-react";
@@ -40,7 +40,7 @@ export function MobileMenu({ nav, brandName }: MobileMenuProps) {
         aria-label="Open navigation menu"
         aria-expanded={isOpen}
         aria-controls="mobile-nav-dialog"
-        className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-md border border-border bg-surface text-ink transition-colors hover:bg-surface-muted"
+        className="border-border bg-surface text-ink hover:bg-surface-muted inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-md border transition-colors"
       >
         <Menu className="h-5 w-5" aria-hidden="true" />
       </button>
@@ -55,19 +55,19 @@ export function MobileMenu({ nav, brandName }: MobileMenuProps) {
           }
         }}
         aria-label={`${brandName} navigation`}
-        className="m-0 ml-auto h-dvh max-h-none w-full max-w-xs border-l border-border bg-bg p-0 text-ink shadow-xl backdrop:bg-ink/40"
+        className="border-border bg-bg text-ink backdrop:bg-ink/40 m-0 ml-auto h-dvh max-h-none w-full max-w-xs border-l p-0 shadow-xl"
       >
         <div className="flex h-full flex-col justify-between p-6">
           <div>
-            <div className="flex items-center justify-between border-b border-border pb-4">
-              <span className="font-serif text-xl font-semibold tracking-tight text-ink">
+            <div className="border-border flex items-center justify-between border-b pb-4">
+              <span className="text-ink font-serif text-xl font-semibold tracking-tight">
                 {brandName}
               </span>
               <button
                 type="button"
                 onClick={() => setIsOpen(false)}
                 aria-label="Close navigation menu"
-                className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-md border border-border bg-surface text-ink transition-colors hover:bg-surface-muted"
+                className="border-border bg-surface text-ink hover:bg-surface-muted inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-md border transition-colors"
               >
                 <X className="h-5 w-5" aria-hidden="true" />
               </button>
@@ -80,7 +80,7 @@ export function MobileMenu({ nav, brandName }: MobileMenuProps) {
                     <a
                       href={item.href}
                       onClick={() => setIsOpen(false)}
-                      className="flex min-h-[44px] items-center rounded-md px-3 text-base font-medium text-ink transition-colors hover:bg-surface-muted"
+                      className="text-ink hover:bg-surface-muted flex min-h-[44px] items-center rounded-md px-3 text-base font-medium transition-colors"
                     >
                       {item.label}
                     </a>
@@ -91,7 +91,7 @@ export function MobileMenu({ nav, brandName }: MobileMenuProps) {
           </div>
 
           <div
-            className="border-t border-border pt-4"
+            className="border-border border-t pt-4"
             onClick={() => setIsOpen(false)}
           >
             <BookingButton location="mobile-menu" className="w-full" />

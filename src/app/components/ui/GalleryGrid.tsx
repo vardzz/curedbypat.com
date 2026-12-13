@@ -31,8 +31,8 @@ export function GalleryGrid({ items }: GalleryGridProps) {
 
   if (items.length === 0) {
     return (
-      <div className="rounded-lg border border-dashed border-border bg-surface p-8 text-center">
-        <p className="text-sm text-ink-muted">
+      <div className="border-border bg-surface rounded-lg border border-dashed p-8 text-center">
+        <p className="text-ink-muted text-sm">
           Nail inspiration gallery photos will appear here once added.
         </p>
       </div>
@@ -51,7 +51,7 @@ export function GalleryGrid({ items }: GalleryGridProps) {
             type="button"
             onClick={() => handleOpen(index)}
             aria-label={`View ${item.alt}`}
-            className="group relative aspect-square overflow-hidden rounded-lg border border-border bg-surface-muted shadow-card transition-transform hover:-translate-y-0.5"
+            className="group border-border bg-surface-muted shadow-card relative aspect-square overflow-hidden rounded-lg border transition-transform hover:-translate-y-0.5"
           >
             <Image
               src={item.thumb}

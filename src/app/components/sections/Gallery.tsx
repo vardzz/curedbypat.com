@@ -1,4 +1,4 @@
-﻿import { Container } from "@/app/components/ui/Container";
+import { Container } from "@/app/components/ui/Container";
 import { GalleryGrid } from "@/app/components/ui/GalleryGrid";
 import { SectionHeading } from "@/app/components/ui/SectionHeading";
 import { galleryItems } from "@/app/content/gallery";
@@ -8,7 +8,7 @@ export function Gallery() {
     <section
       id="gallery"
       aria-labelledby="gallery-heading"
-      className="border-t border-border bg-surface-muted/50 py-14 md:py-20"
+      className="border-border bg-surface-muted/50 border-t py-14 md:py-20"
     >
       <Container className="space-y-8">
         <SectionHeading

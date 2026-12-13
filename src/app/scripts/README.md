@@ -9,6 +9,7 @@ npm run images:optimize
 ```
 
 This strips EXIF/location metadata, converts images to WebP, and writes:
+
 - `public/gallery/<slug>.webp` (max 1600px wide) + `<slug>-thumb.webp` (max 480px wide)
 - `public/technicians/<slug>.webp` (800×800 square crop)
 

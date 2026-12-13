@@ -20,18 +20,18 @@ export function SectionHeading({
   return (
     <div className={`max-w-2xl ${alignment} ${className}`}>
       {eyebrow ? (
-        <p className="mb-2 text-xs font-semibold tracking-[0.14em] text-ink-muted uppercase">
+        <p className="text-ink-muted mb-2 text-xs font-semibold tracking-[0.14em] uppercase">
           {eyebrow}
         </p>
       ) : null}
       <h2
         id={id}
-        className="font-serif text-3xl leading-[1.15] font-semibold tracking-[-0.015em] text-ink sm:text-4xl"
+        className="text-ink font-serif text-3xl leading-[1.15] font-semibold tracking-[-0.015em] sm:text-4xl"
       >
         {title}
       </h2>
       {subtitle ? (
-        <p className="mt-3 text-base leading-relaxed text-ink-muted">
+        <p className="text-ink-muted mt-3 text-base leading-relaxed">
           {subtitle}
         </p>
       ) : null}

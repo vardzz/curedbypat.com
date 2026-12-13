@@ -1,4 +1,4 @@
-﻿import fs from "node:fs/promises";
+import fs from "node:fs/promises";
 import path from "node:path";
 import sharp from "sharp";
 
@@ -8,7 +8,14 @@ const GALLERY_OUTPUT_DIR = path.join(ROOT, "public/gallery");
 const TECH_INPUT_DIR = path.join(ROOT, "src/app/scripts/input/technicians");
 const TECH_OUTPUT_DIR = path.join(ROOT, "public/technicians");
 
-const SUPPORTED_EXTS = new Set([".jpg", ".jpeg", ".png", ".webp", ".heic", ".avif"]);
+const SUPPORTED_EXTS = new Set([
+  ".jpg",
+  ".jpeg",
+  ".png",
+  ".webp",
+  ".heic",
+  ".avif",
+]);
 const MAX_RECOMMENDED_BYTES = 250 * 1024;
 
 function toSlug(filename) {
@@ -31,7 +38,12 @@ async function listImages(dir) {
       .map((entry) => entry.name)
       .sort();
   } catch (err) {
-    if (err && typeof err === "object" && "code" in err && err.code === "ENOENT") {
+    if (
+      err &&
+      typeof err === "object" &&
+      "code" in err &&
+      err.code === "ENOENT"
+    ) {
       return null;
     }
     throw err;
@@ -42,7 +54,9 @@ async function warnIfOversized(filePath) {
   const stats = await fs.stat(filePath);
   if (stats.size > MAX_RECOMMENDED_BYTES) {
     const kb = Math.round(stats.size / 1024);
-    console.warn(`Warning: ${path.relative(ROOT, filePath)} is ${kb} KB (> 250 KB)`);
+    console.warn(
+      `Warning: ${path.relative(ROOT, filePath)} is ${kb} KB (> 250 KB)`,
+    );
   }
 }
 
@@ -78,7 +92,9 @@ async function processGallery() {
 
     await warnIfOversized(fullOut);
     await warnIfOversized(thumbOut);
-    console.log(`Processed gallery: ${file} -> ${slug}.webp + ${slug}-thumb.webp`);
+    console.log(
+      `Processed gallery: ${file} -> ${slug}.webp + ${slug}-thumb.webp`,
+    );
   }
 }
 

@@ -1,4 +1,4 @@
-﻿import { BookingButton } from "@/app/components/ui/BookingButton";
+import { BookingButton } from "@/app/components/ui/BookingButton";
 import { Container } from "@/app/components/ui/Container";
 import { SectionHeading } from "@/app/components/ui/SectionHeading";
 import { siteConfig } from "@/app/content/site";
@@ -10,7 +10,7 @@ export function FinalCta() {
     <section
       id="book"
       aria-labelledby="final-cta-heading"
-      className="border-t border-border bg-accent-soft/60 py-16 md:py-24"
+      className="border-border bg-accent-soft/60 border-t py-16 md:py-24"
     >
       <Container className="flex flex-col items-center space-y-6 text-center">
         <SectionHeading

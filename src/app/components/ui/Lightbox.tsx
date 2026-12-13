@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useEffect, useRef } from "react";
 import Image from "next/image";
@@ -85,25 +85,25 @@ export function Lightbox({
         }
       }}
       aria-label={item ? item.alt : "Gallery image preview"}
-      className="m-auto max-h-[92dvh] w-[min(94vw,56rem)] rounded-lg border border-border bg-surface p-0 text-ink shadow-2xl backdrop:bg-ink/75"
+      className="border-border bg-surface text-ink backdrop:bg-ink/75 m-auto max-h-[92dvh] w-[min(94vw,56rem)] rounded-lg border p-0 shadow-2xl"
     >
       {item ? (
         <div className="flex flex-col">
-          <div className="flex items-center justify-between border-b border-border px-4 py-3">
-            <p className="text-xs font-medium text-ink-muted">
+          <div className="border-border flex items-center justify-between border-b px-4 py-3">
+            <p className="text-ink-muted text-xs font-medium">
               {(activeIndex ?? 0) + 1} of {items.length}
             </p>
             <button
               type="button"
               onClick={onClose}
               aria-label="Close image preview"
-              className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-md text-ink transition-colors hover:bg-surface-muted"
+              className="text-ink hover:bg-surface-muted inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-md transition-colors"
             >
               <X className="h-5 w-5" aria-hidden="true" />
             </button>
           </div>
 
-          <div className="relative flex aspect-[4/3] w-full items-center justify-center bg-surface-muted sm:aspect-[16/10]">
+          <div className="bg-surface-muted relative flex aspect-[4/3] w-full items-center justify-center sm:aspect-[16/10]">
             <Image
               src={item.src}
               alt={item.alt}
@@ -118,7 +118,7 @@ export function Lightbox({
                   type="button"
                   onClick={handlePrev}
                   aria-label="Previous image"
-                  className="absolute top-1/2 left-2 inline-flex min-h-[44px] min-w-[44px] -translate-y-1/2 items-center justify-center rounded-full border border-border bg-surface/90 text-ink shadow-sm transition-colors hover:bg-surface"
+                  className="border-border bg-surface/90 text-ink hover:bg-surface absolute top-1/2 left-2 inline-flex min-h-[44px] min-w-[44px] -translate-y-1/2 items-center justify-center rounded-full border shadow-sm transition-colors"
                 >
                   <ChevronLeft className="h-5 w-5" aria-hidden="true" />
                 </button>
@@ -126,7 +126,7 @@ export function Lightbox({
                   type="button"
                   onClick={handleNext}
                   aria-label="Next image"
-                  className="absolute top-1/2 right-2 inline-flex min-h-[44px] min-w-[44px] -translate-y-1/2 items-center justify-center rounded-full border border-border bg-surface/90 text-ink shadow-sm transition-colors hover:bg-surface"
+                  className="border-border bg-surface/90 text-ink hover:bg-surface absolute top-1/2 right-2 inline-flex min-h-[44px] min-w-[44px] -translate-y-1/2 items-center justify-center rounded-full border shadow-sm transition-colors"
                 >
                   <ChevronRight className="h-5 w-5" aria-hidden="true" />
                 </button>
@@ -135,7 +135,7 @@ export function Lightbox({
           </div>
 
           {item.caption ? (
-            <p className="border-t border-border px-5 py-3 text-sm text-ink-muted">
+            <p className="border-border text-ink-muted border-t px-5 py-3 text-sm">
               {item.caption}
             </p>
           ) : null}

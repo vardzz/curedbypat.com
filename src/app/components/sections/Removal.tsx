@@ -1,4 +1,4 @@
-﻿import { Container } from "@/app/components/ui/Container";
+import { Container } from "@/app/components/ui/Container";
 import { PriceRow } from "@/app/components/ui/PriceRow";
 import { SectionHeading } from "@/app/components/ui/SectionHeading";
 import { removalNotice } from "@/app/content/notes";
@@ -10,7 +10,7 @@ export function Removal() {
     <section
       id="removal"
       aria-labelledby="removal-heading"
-      className="border-t border-border py-14 md:py-20"
+      className="border-border border-t py-14 md:py-20"
     >
       <Container className="space-y-8">
         <SectionHeading
@@ -19,7 +19,7 @@ export function Removal() {
           title="Removal services"
           subtitle={removalNotice}
         />
-        <ul className="divide-y divide-border rounded-lg border border-border bg-surface shadow-card">
+        <ul className="divide-border border-border bg-surface shadow-card divide-y rounded-lg border">
           {removalItems.map((item) => (
             <PriceRow
               key={item.id}

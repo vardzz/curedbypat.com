@@ -20,8 +20,7 @@ const plusJakartaSans = Plus_Jakarta_Sans({
   display: "swap",
 });
 
-const BASE_URL =
-  process.env.NEXT_PUBLIC_SITE_URL ?? "https://curedbypat.com";
+const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://curedbypat.com";
 
 export const metadata: Metadata = {
   metadataBase: new URL(BASE_URL),
@@ -53,7 +52,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body
         id="top"
-        className="flex min-h-full flex-col bg-bg font-sans text-ink"
+        className="bg-bg text-ink flex min-h-full flex-col font-sans"
       >
         <Header />
         <div className="flex-1">{children}</div>

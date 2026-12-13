@@ -1,15 +1,15 @@
-﻿import { MobileMenu } from "@/app/components/layout/MobileMenu";
+import { MobileMenu } from "@/app/components/layout/MobileMenu";
 import { BookingButton } from "@/app/components/ui/BookingButton";
 import { Container } from "@/app/components/ui/Container";
 import { siteConfig } from "@/app/content/site";
 
 export function Header() {
   return (
-    <header className="sticky top-0 z-40 border-b border-border bg-bg/95 backdrop-blur">
+    <header className="border-border bg-bg/95 sticky top-0 z-40 border-b backdrop-blur">
       <Container className="flex h-16 items-center justify-between gap-4">
         <a
           href="#top"
-          className="font-serif text-xl font-semibold tracking-tight text-ink sm:text-2xl"
+          className="text-ink font-serif text-xl font-semibold tracking-tight sm:text-2xl"
         >
           {siteConfig.name}
         </a>
@@ -20,7 +20,7 @@ export function Header() {
               <li key={item.href}>
                 <a
                   href={item.href}
-                  className="text-sm font-medium text-ink-muted transition-colors hover:text-ink"
+                  className="text-ink-muted hover:text-ink text-sm font-medium transition-colors"
                 >
                   {item.label}
                 </a>
