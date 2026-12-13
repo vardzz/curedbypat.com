@@ -1,4 +1,4 @@
-﻿export type BookingChannel = {
+export type BookingChannel = {
   type: "instagram-dm" | "messenger" | "external-link" | "anchor";
   url: string;
   label: string;

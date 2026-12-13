@@ -1,4 +1,4 @@
-﻿import type { RemovalItem } from "@/app/lib/types";
+import type { RemovalItem } from "@/app/lib/types";
 
 export const removalItems: RemovalItem[] = [
   {

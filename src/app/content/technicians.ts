@@ -1,4 +1,4 @@
-﻿import type { Technician } from "@/app/lib/types";
+import type { Technician } from "@/app/lib/types";
 
 export const technicians: Technician[] = [
   {

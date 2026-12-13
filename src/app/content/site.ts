@@ -1,4 +1,4 @@
-﻿import type { SiteConfig } from "@/app/lib/types";
+import type { SiteConfig } from "@/app/lib/types";
 
 export const siteConfig: SiteConfig = {
   name: "Cured by Pat",

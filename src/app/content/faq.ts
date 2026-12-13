@@ -1,4 +1,4 @@
-﻿import type { FaqItem } from "@/app/lib/types";
+import type { FaqItem } from "@/app/lib/types";
 
 export const faqItems: FaqItem[] = [
   {

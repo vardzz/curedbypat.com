@@ -1,4 +1,4 @@
-﻿type SectionHeadingProps = {
+type SectionHeadingProps = {
   eyebrow?: string;
   title: string;
   subtitle?: string;

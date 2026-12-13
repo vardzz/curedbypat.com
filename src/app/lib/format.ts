@@ -1,4 +1,4 @@
-﻿const pesoFormatter = new Intl.NumberFormat("en-PH", {
+const pesoFormatter = new Intl.NumberFormat("en-PH", {
   style: "currency",
   currency: "PHP",
   maximumFractionDigits: 0,

@@ -1,4 +1,4 @@
-﻿# Design System — Cured by Pat
+# Design System — Cured by Pat
 
 > **Note:** These are placeholder tokens (warm neutral palette, one serif, one sans) per `docs/implementation_plan.md` Section 0. Replace with Jericho's finalized Figma/UI design tokens when available.
 

@@ -1,4 +1,4 @@
-﻿export const pricingNotes: string[] = [
+export const pricingNotes: string[] = [
   "All prices listed are starting rates for a plain set.",
   "Final price depends on nail length, design complexity, and add-ons.",
   "Custom designs are individually quoted from an inspiration photo.",

@@ -1,4 +1,4 @@
-﻿import type { Service } from "@/app/lib/types";
+import type { Service } from "@/app/lib/types";
 
 export const services: Service[] = [
   {
