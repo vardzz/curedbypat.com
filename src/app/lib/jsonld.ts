@@ -1,4 +1,4 @@
-﻿import { removalItems } from "@/app/content/removal";
+import { removalItems } from "@/app/content/removal";
 import { services } from "@/app/content/services";
 import { siteConfig } from "@/app/content/site";
 
