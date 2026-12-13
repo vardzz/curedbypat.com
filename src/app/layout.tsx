@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { Cormorant_Garamond, Plus_Jakarta_Sans } from "next/font/google";
+import { Footer } from "@/app/components/layout/Footer";
+import { Header } from "@/app/components/layout/Header";
 import "./globals.css";
 
 const cormorantGaramond = Cormorant_Garamond({
@@ -27,8 +29,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       className={`${cormorantGaramond.variable} ${plusJakartaSans.variable} h-full antialiased`}
     >
-      <body className="flex min-h-full flex-col bg-bg font-sans text-ink">
-        {children}
+      <body
+        id="top"
+        className="flex min-h-full flex-col bg-bg font-sans text-ink"
+      >
+        <Header />
+        <div className="flex-1">{children}</div>
+        <Footer />
       </body>
     </html>
   );
