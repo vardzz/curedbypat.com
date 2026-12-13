@@ -1,4 +1,4 @@
-﻿import { ArrowUp } from "lucide-react";
+import { ArrowUp } from "lucide-react";
 import { Container } from "@/app/components/ui/Container";
 import { siteConfig } from "@/app/content/site";
 
@@ -38,8 +38,7 @@ export function Footer() {
 
       <Container className="mt-6 border-t border-border pt-6">
         <p className="text-xs text-ink-muted">
-          &copy; {new Date().getFullYear()} {siteConfig.name}. All rights
-          reserved.
+          &copy; 2026 {siteConfig.name}. All rights reserved.
         </p>
       </Container>
     </footer>
