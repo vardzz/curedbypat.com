@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
+import { Analytics } from "@vercel/analytics/next";
 import { Cormorant_Garamond, Plus_Jakarta_Sans } from "next/font/google";
 import { Footer } from "@/app/components/layout/Footer";
 import { Header } from "@/app/components/layout/Header";
+import { siteConfig } from "@/app/content/site";
 import "./globals.css";
 
 const cormorantGaramond = Cormorant_Garamond({
@@ -18,9 +20,29 @@ const plusJakartaSans = Plus_Jakarta_Sans({
   display: "swap",
 });
 
+const BASE_URL =
+  process.env.NEXT_PUBLIC_SITE_URL ?? "https://curedbypat.com";
+
 export const metadata: Metadata = {
-  title: "Cured by Pat",
-  description: "Thoughtfully detailed. Beautifully done.",
+  metadataBase: new URL(BASE_URL),
+  title: `${siteConfig.name} — ${siteConfig.tagline}`,
+  description: siteConfig.description,
+  alternates: {
+    canonical: "/",
+  },
+  openGraph: {
+    type: "website",
+    locale: "en_PH",
+    url: "/",
+    siteName: siteConfig.name,
+    title: `${siteConfig.name} — ${siteConfig.tagline}`,
+    description: siteConfig.description,
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: `${siteConfig.name} — ${siteConfig.tagline}`,
+    description: siteConfig.description,
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -36,6 +58,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <Header />
         <div className="flex-1">{children}</div>
         <Footer />
+        <Analytics />
       </body>
     </html>
   );
