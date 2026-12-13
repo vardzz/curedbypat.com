@@ -1,115 +1,116 @@
 import { Container } from "@/app/components/ui/Container";
 import { SectionHeading } from "@/app/components/ui/SectionHeading";
-
-const SWATCHES = [
-  { name: "bg", hex: "#FAF7F4", className: "bg-bg border border-border" },
-  { name: "surface", hex: "#FFFFFF", className: "bg-surface border border-border" },
-  {
-    name: "surface-muted",
-    hex: "#F2ECE6",
-    className: "bg-surface-muted border border-border",
-  },
-  { name: "ink", hex: "#1E1B18", className: "bg-ink" },
-  { name: "ink-muted", hex: "#5C534B", className: "bg-ink-muted" },
-  { name: "border", hex: "#E5DDD5", className: "bg-border" },
-  { name: "accent", hex: "#8C5E4A", className: "bg-accent" },
-  { name: "accent-hover", hex: "#734B3A", className: "bg-accent-hover" },
-  {
-    name: "accent-soft",
-    hex: "#F5EAE4",
-    className: "bg-accent-soft border border-border",
-  },
-] as const;
+import { faqItems } from "@/app/content/faq";
+import { pricingNotes, removalNotice } from "@/app/content/notes";
+import { removalItems } from "@/app/content/removal";
+import { siteConfig } from "@/app/content/site";
+import { technicians } from "@/app/content/technicians";
+import { formatPeso } from "@/app/lib/format";
 
 export default function Home() {
   return (
     <main className="py-14 md:py-20">
       <Container className="space-y-16">
-        <section aria-labelledby="tokens-heading" className="space-y-6">
+        <section aria-labelledby="content-check-heading" className="space-y-4">
           <SectionHeading
-            id="tokens-heading"
-            eyebrow="Phase 2 Checkpoint"
-            title="Cured by Pat Design Tokens"
-            subtitle="Placeholder warm neutral palette, Cormorant Garamond serif headings, and Plus Jakarta Sans body typography."
+            id="content-check-heading"
+            eyebrow="Phase 3 Checkpoint"
+            title={siteConfig.name}
+            subtitle={siteConfig.tagline}
           />
-
-          <div className="flex flex-wrap gap-3">
-            <a
-              href="#swatches"
-              className="inline-flex min-h-[44px] items-center justify-center rounded-full bg-accent px-6 py-2.5 text-sm font-semibold text-on-accent transition-colors hover:bg-accent-hover"
-            >
-              Primary CTA
-            </a>
-            <a
-              href="#type-scale"
-              className="inline-flex min-h-[44px] items-center justify-center rounded-full border border-border bg-surface px-6 py-2.5 text-sm font-semibold text-ink transition-colors hover:bg-surface-muted"
-            >
-              Secondary CTA
-            </a>
-          </div>
+          <p className="max-w-2xl text-base text-ink-muted">
+            {siteConfig.intro}
+          </p>
         </section>
 
-        <section
-          id="type-scale"
-          aria-labelledby="type-scale-heading"
-          className="space-y-6 rounded-lg border border-border bg-surface p-6 shadow-card sm:p-8"
-        >
+        <section aria-labelledby="techs-dump-heading" className="space-y-6">
           <SectionHeading
-            id="type-scale-heading"
-            eyebrow="Typography"
-            title="Type Scale"
+            id="techs-dump-heading"
+            eyebrow="Nailtechs"
+            title="Meet your nailtechs"
           />
-          <div className="space-y-4">
-            <h1 className="font-serif text-[2.5rem] leading-[1.08] font-semibold tracking-[-0.02em] sm:text-6xl">
-              Hero H1 — Thoughtfully detailed.
-            </h1>
-            <h2 className="font-serif text-3xl leading-[1.15] font-semibold tracking-[-0.015em] sm:text-4xl">
-              Section H2 — Meet your nailtechs
-            </h2>
-            <h3 className="font-serif text-[1.375rem] leading-[1.25] font-semibold tracking-[-0.01em] sm:text-2xl">
-              Card H3 — Russian Manicure &amp; BIAB Overlay
-            </h3>
-            <p className="text-xs font-semibold tracking-[0.14em] text-ink-muted uppercase">
-              Eyebrow — Master Nail Tech
-            </p>
-            <p className="text-base text-ink">
-              Body — All prices are starting rates; final price depends on
-              length, design complexity, and add-ons.
-            </p>
-            <p className="text-sm text-ink-muted">
-              Small / Note — Removal must be declared in advance so enough time
-              is allotted.
-            </p>
-          </div>
-        </section>
-
-        <section
-          id="swatches"
-          aria-labelledby="swatches-heading"
-          className="space-y-6"
-        >
-          <SectionHeading
-            id="swatches-heading"
-            eyebrow="Palette"
-            title="Color Swatches"
-          />
-          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
-            {SWATCHES.map((swatch) => (
-              <div
-                key={swatch.name}
-                className="overflow-hidden rounded-md border border-border bg-surface shadow-card"
+          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            {technicians.map((tech) => (
+              <article
+                key={tech.id}
+                className="flex flex-col justify-between rounded-lg border border-border bg-surface p-6 shadow-card"
               >
-                <div className={`h-16 w-full ${swatch.className}`} />
-                <div className="p-3">
-                  <p className="text-sm font-semibold text-ink">
-                    {swatch.name}
+                <div className="space-y-3">
+                  <p className="text-xs font-semibold tracking-[0.14em] text-ink-muted uppercase">
+                    {tech.title}
                   </p>
-                  <p className="font-mono text-xs text-ink-muted">
-                    {swatch.hex}
-                  </p>
+                  <h3 className="font-serif text-2xl font-semibold text-ink">
+                    {tech.name}
+                  </h3>
+                  <ul className="space-y-1 text-sm text-ink-muted">
+                    {tech.specialties.map((item) => (
+                      <li key={item}>• {item}</li>
+                    ))}
+                  </ul>
                 </div>
-              </div>
+                <div className="mt-6 border-t border-border pt-4">
+                  <p className="text-sm font-semibold text-ink">
+                    Starts at {formatPeso(tech.startingPrice)}
+                  </p>
+                  {tech.priceLabel ? (
+                    <p className="text-xs text-ink-muted">{tech.priceLabel}</p>
+                  ) : null}
+                </div>
+              </article>
             ))}
+          </div>
+        </section>
+
+        <section aria-labelledby="removal-dump-heading" className="space-y-4">
+          <SectionHeading
+            id="removal-dump-heading"
+            eyebrow="Removal"
+            title="Removal Services"
+            subtitle={removalNotice}
+          />
+          <ul className="divide-y divide-border rounded-lg border border-border bg-surface shadow-card">
+            {removalItems.map((item) => (
+              <li
+                key={item.id}
+                className="flex items-center justify-between px-6 py-4 text-sm"
+              >
+                <span className="font-medium text-ink">{item.label}</span>
+                <span className="font-semibold text-ink">
+                  {formatPeso(item.price)}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <section aria-labelledby="notes-faq-heading" className="grid gap-8 md:grid-cols-2">
+          <div className="space-y-4">
+            <SectionHeading
+              id="notes-faq-heading"
+              eyebrow="Notes"
+              title="Pricing Notes"
+            />
+            <ul className="space-y-2 text-sm text-ink-muted">
+              {pricingNotes.map((note) => (
+                <li key={note}>• {note}</li>
+              ))}
+            </ul>
+          </div>
+          <div className="space-y-4">
+            <SectionHeading eyebrow="FAQ" title="Common Questions" />
+            <div className="space-y-3">
+              {faqItems.map((item) => (
+                <details
+                  key={item.id}
+                  className="rounded-md border border-border bg-surface p-4"
+                >
+                  <summary className="cursor-pointer text-sm font-semibold text-ink">
+                    {item.question}
+                  </summary>
+                  <p className="mt-2 text-sm text-ink-muted">{item.answer}</p>
+                </details>
+              ))}
+            </div>
           </div>
         </section>
       </Container>
