@@ -1,32 +1,11 @@
-"use client";
-
-import { useEffect, useState } from "react";
 import { MobileMenu } from "@/app/components/layout/MobileMenu";
 import { BookingButton } from "@/app/components/ui/BookingButton";
 import { Container } from "@/app/components/ui/Container";
 import { siteConfig } from "@/app/content/site";
 
 export function Navbar() {
-  const [isScrolled, setIsScrolled] = useState(false);
-
-  useEffect(() => {
-    const onScroll = () => {
-      setIsScrolled(window.scrollY > 24);
-    };
-
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
-
   return (
-    <header
-      className={`fixed inset-x-0 top-0 z-40 transition-colors duration-300 ${
-        isScrolled
-          ? "border-b border-[#faf7f4]/10 bg-[#1e1b18]/90 shadow-sm backdrop-blur-md"
-          : "bg-transparent"
-      }`}
-    >
+    <header className="fixed inset-x-0 top-0 z-40 bg-transparent">
       <Container className="flex h-20 items-center justify-between gap-4">
         <a
           href="#top"
