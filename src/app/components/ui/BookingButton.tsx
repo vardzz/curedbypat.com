@@ -1,12 +1,14 @@
 "use client";
 
+import { ArrowRight } from "lucide-react";
 import { siteConfig } from "@/app/content/site";
 import { trackBookClick } from "@/app/lib/analytics";
 
 type BookingButtonProps = {
-  variant?: "primary" | "secondary";
+  variant?: "primary" | "secondary" | "dark";
   size?: "default" | "compact";
   label?: string;
+  showArrow?: boolean;
   location: string;
   className?: string;
 };
@@ -15,6 +17,7 @@ export function BookingButton({
   variant = "primary",
   size = "default",
   label,
+  showArrow = false,
   location,
   className = "",
 }: BookingButtonProps) {
@@ -25,7 +28,9 @@ export function BookingButton({
   const variantClasses =
     variant === "primary"
       ? "bg-accent text-on-accent hover:bg-accent-hover"
-      : "border border-border bg-surface text-ink hover:bg-surface-muted";
+      : variant === "dark"
+        ? "border border-[#faf7f4]/25 bg-[#3a271c] text-[#faf7f4] hover:bg-[#4b3426]"
+        : "border border-border bg-surface text-ink hover:bg-surface-muted";
 
   const sizeClasses =
     size === "compact"
@@ -38,9 +43,10 @@ export function BookingButton({
       target={isExternal ? "_blank" : undefined}
       rel={isExternal ? "noopener noreferrer" : undefined}
       onClick={() => trackBookClick(location)}
-      className={`inline-flex items-center justify-center rounded-full font-semibold transition-colors ${variantClasses} ${sizeClasses} ${className}`}
+      className={`inline-flex items-center justify-center gap-2 rounded-full font-semibold transition-colors ${variantClasses} ${sizeClasses} ${className}`}
     >
-      {text}
+      <span>{text}</span>
+      {showArrow ? <ArrowRight className="h-4 w-4" aria-hidden="true" /> : null}
     </a>
   );
 }
