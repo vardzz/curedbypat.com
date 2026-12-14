@@ -37,7 +37,7 @@ const BASE_URL = getSiteUrl();
 
 export const metadata: Metadata = {
   metadataBase: new URL(BASE_URL),
-  title: `${siteConfig.name} — ${siteConfig.tagline}`,
+  title: "curedbypat",
   description: siteConfig.description,
   alternates: {
     canonical: "/",
@@ -47,12 +47,12 @@ export const metadata: Metadata = {
     locale: "en_PH",
     url: "/",
     siteName: siteConfig.name,
-    title: `${siteConfig.name} — ${siteConfig.tagline}`,
+    title: "curedbypat",
     description: siteConfig.description,
   },
   twitter: {
     card: "summary_large_image",
-    title: `${siteConfig.name} — ${siteConfig.tagline}`,
+    title: "curedbypat",
     description: siteConfig.description,
   },
 };
