@@ -60,6 +60,9 @@ export type RemovalItem = {
   id: string;
   label: string;
   price: number;
+  note?: string;
+  image?: string;
+  imageAlt?: string;
 };
 
 export type GalleryItem = {
