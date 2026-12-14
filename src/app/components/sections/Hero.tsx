@@ -5,6 +5,7 @@ import { HeroShowcase } from "@/app/components/ui/HeroShowcase";
 export function Hero() {
   return (
     <section
+      id="hero"
       aria-labelledby="hero-heading"
       className="relative flex min-h-dvh flex-col overflow-hidden bg-[#1e1b18] pt-24 pb-8 text-[#faf7f4] sm:pt-28 sm:pb-10"
     >

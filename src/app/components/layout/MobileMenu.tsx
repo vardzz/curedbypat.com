@@ -8,9 +8,14 @@ import type { NavLink } from "@/app/lib/types";
 type MobileMenuProps = {
   nav: NavLink[];
   brandName: string;
+  isLightBg?: boolean;
 };
 
-export function MobileMenu({ nav, brandName }: MobileMenuProps) {
+export function MobileMenu({
+  nav,
+  brandName,
+  isLightBg = false,
+}: MobileMenuProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [isOpen, setIsOpen] = useState(false);
 
@@ -40,7 +45,11 @@ export function MobileMenu({ nav, brandName }: MobileMenuProps) {
         aria-label="Open navigation menu"
         aria-expanded={isOpen}
         aria-controls="mobile-nav-dialog"
-        className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-md border border-[#faf7f4]/30 bg-[#1e1b18]/40 text-[#faf7f4] transition-colors hover:bg-[#1e1b18]/70"
+        className={`inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-md border transition-colors ${
+          isLightBg
+            ? "border-border bg-surface/85 text-ink hover:bg-surface-muted"
+            : "border-[#faf7f4]/30 bg-[#1e1b18]/40 text-[#faf7f4] hover:bg-[#1e1b18]/70"
+        }`}
       >
         <Menu className="h-5 w-5" aria-hidden="true" />
       </button>
