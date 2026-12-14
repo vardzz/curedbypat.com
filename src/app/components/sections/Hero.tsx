@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { BookingButton } from "@/app/components/ui/BookingButton";
 import { Container } from "@/app/components/ui/Container";
 import { siteConfig } from "@/app/content/site";
@@ -6,29 +7,56 @@ export function Hero() {
   return (
     <section
       aria-labelledby="hero-heading"
-      className="border-border bg-surface border-b py-16 md:py-24"
+      className="relative overflow-hidden border-b border-border bg-[#1e1b18] py-20 text-[#faf7f4] md:py-28 lg:py-32"
     >
-      <Container>
+      <Image
+        src="/brand/hero-salon.webp"
+        alt="Warm-lit Cured by Pat nail studio workstation"
+        fill
+        priority
+        sizes="100vw"
+        className="object-cover object-center"
+      />
+
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 bg-gradient-to-r from-[#1e1b18]/85 via-[#1e1b18]/70 to-[#1e1b18]/55"
+      />
+
+      <Container className="relative z-10">
         <div className="max-w-2xl space-y-6">
-          <p className="text-ink-muted text-xs font-semibold tracking-[0.14em] uppercase">
-            {siteConfig.name}
-          </p>
+          <div className="flex items-center gap-4">
+            <p className="text-xs font-semibold tracking-[0.18em] text-[#f2ece6] uppercase">
+              Nail Tech Salon
+            </p>
+            <span
+              aria-hidden="true"
+              className="h-px w-16 bg-[#f2ece6]/40 sm:w-24"
+            />
+          </div>
+
           <h1
             id="hero-heading"
-            className="text-ink font-serif text-[2.5rem] leading-[1.08] font-semibold tracking-[-0.02em] sm:text-6xl"
+            className="font-serif text-5xl leading-[1.05] font-semibold tracking-[-0.02em] text-[#faf7f4] sm:text-6xl lg:text-7xl"
           >
-            {siteConfig.tagline}
+            Cured <em className="font-normal italic">by</em> Pat
           </h1>
-          <p className="text-ink-muted text-base leading-relaxed sm:text-lg">
+
+          <p className="font-serif text-xl italic text-[#f2ece6] sm:text-2xl">
+            {siteConfig.tagline}
+          </p>
+
+          <p className="max-w-xl text-base leading-relaxed text-[#f2ece6]/90">
             {siteConfig.intro}
           </p>
+
           <div className="flex flex-wrap items-center gap-3 pt-2">
             <BookingButton location="hero" />
             <a
               href="#technicians"
-              className="border-border bg-surface text-ink hover:bg-surface-muted inline-flex min-h-[44px] items-center justify-center rounded-full border px-6 py-2.5 text-sm font-semibold transition-colors"
+              className="inline-flex min-h-[44px] items-center justify-center rounded-full border border-[#faf7f4]/40 bg-[#1e1b18]/50 px-6 py-2.5 text-sm font-semibold text-[#faf7f4] backdrop-blur-xs transition-colors hover:bg-[#faf7f4]/15"
             >
-              Meet your nailtechs
+              Explore the sets
             </a>
           </div>
         </div>
