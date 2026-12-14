@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import Image from "next/image";
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import { Container } from "@/app/components/ui/Container";
 import { Lightbox } from "@/app/components/ui/Lightbox";
 import type { GalleryItem } from "@/app/lib/types";
 
@@ -20,11 +21,13 @@ export function GalleryGrid({ items }: GalleryGridProps) {
 
   if (items.length === 0) {
     return (
-      <div className="rounded-2xl border border-dashed border-[#2b1b12]/20 bg-surface p-8 text-center">
-        <p className="text-sm text-[#5c493a]">
-          Nail inspiration gallery photos will appear here once added.
-        </p>
-      </div>
+      <Container>
+        <div className="rounded-2xl border border-dashed border-[#2b1b12]/20 bg-surface p-8 text-center">
+          <p className="text-sm text-[#5c493a]">
+            Nail inspiration gallery photos will appear here once added.
+          </p>
+        </div>
+      </Container>
     );
   }
 
@@ -38,8 +41,12 @@ export function GalleryGrid({ items }: GalleryGridProps) {
       "(prefers-reduced-motion: reduce)",
     ).matches;
 
+    const paddingLeft = Number.parseFloat(
+      getComputedStyle(track).paddingLeft || "0",
+    );
+
     track.scrollTo({
-      left: slide.offsetLeft,
+      left: Math.max(0, slide.offsetLeft - paddingLeft),
       behavior: prefersReducedMotion ? "auto" : "smooth",
     });
   };
@@ -71,7 +78,7 @@ export function GalleryGrid({ items }: GalleryGridProps) {
     <>
       <div
         ref={trackRef}
-        className="flex snap-x snap-mandatory gap-5 overflow-x-auto scroll-smooth [scrollbar-width:none] sm:gap-7 [&::-webkit-scrollbar]:hidden"
+        className="flex snap-x snap-mandatory scroll-pl-4 gap-5 overflow-x-auto scroll-smooth pr-0 pl-4 [scrollbar-width:none] sm:scroll-pl-6 sm:gap-7 sm:pl-6 lg:scroll-pl-[max(2rem,calc((100vw-72rem)/2+2rem))] lg:pl-[max(2rem,calc((100vw-72rem)/2+2rem))] [&::-webkit-scrollbar]:hidden"
       >
         {items.map((item, index) => (
           <div
@@ -108,28 +115,30 @@ export function GalleryGrid({ items }: GalleryGridProps) {
       </div>
 
       {/* Circular prev/next controls */}
-      <div className="mt-6 flex items-center gap-2.5">
-        <button
-          type="button"
-          onClick={handlePrev}
-          aria-label="Previous work"
-          className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full border border-[#2b1b12]/15 bg-surface text-[#2b1b12] shadow-xs transition-colors hover:bg-[#efe5d8]"
-        >
-          <ChevronLeft className="h-4 w-4" aria-hidden="true" />
-        </button>
-        <button
-          type="button"
-          onClick={handleNext}
-          aria-label="Next work"
-          className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full border border-[#2b1b12]/15 bg-surface text-[#2b1b12] shadow-xs transition-colors hover:bg-[#efe5d8]"
-        >
-          <ChevronRight className="h-4 w-4" aria-hidden="true" />
-        </button>
-        <span className="ml-2 text-xs font-medium text-[#6b5747] tabular-nums">
-          {String(currentIndex + 1).padStart(2, "0")} /{" "}
-          {String(items.length).padStart(2, "0")}
-        </span>
-      </div>
+      <Container className="mt-6">
+        <div className="flex items-center gap-2.5">
+          <button
+            type="button"
+            onClick={handlePrev}
+            aria-label="Previous work"
+            className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full border border-[#2b1b12]/15 bg-surface text-[#2b1b12] shadow-xs transition-colors hover:bg-[#efe5d8]"
+          >
+            <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+          </button>
+          <button
+            type="button"
+            onClick={handleNext}
+            aria-label="Next work"
+            className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full border border-[#2b1b12]/15 bg-surface text-[#2b1b12] shadow-xs transition-colors hover:bg-[#efe5d8]"
+          >
+            <ChevronRight className="h-4 w-4" aria-hidden="true" />
+          </button>
+          <span className="ml-2 text-xs font-medium text-[#6b5747] tabular-nums">
+            {String(currentIndex + 1).padStart(2, "0")} /{" "}
+            {String(items.length).padStart(2, "0")}
+          </span>
+        </div>
+      </Container>
 
       <Lightbox
         items={items}

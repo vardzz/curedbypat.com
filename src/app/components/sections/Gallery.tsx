@@ -9,7 +9,7 @@ export function Gallery() {
       aria-labelledby="gallery-heading"
       className="border-t border-[#2b1b12]/10 bg-[#faf6f0] py-16 md:py-24"
     >
-      <Container className="space-y-10">
+      <Container className="mb-10">
         <div className="mx-auto max-w-xl text-center">
           <p className="text-[11px] font-semibold tracking-[0.22em] text-[#6b5747] uppercase">
             Selected Work
@@ -22,9 +22,9 @@ export function Gallery() {
             <em className="font-normal text-[#7a4e36] italic">inspirations</em>
           </h2>
         </div>
-
-        <GalleryGrid items={galleryItems} />
       </Container>
+
+      <GalleryGrid items={galleryItems} />
     </section>
   );
 }
