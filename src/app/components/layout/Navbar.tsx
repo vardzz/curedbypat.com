@@ -31,7 +31,7 @@ export function Navbar() {
   }, []);
 
   return (
-    <header className="fixed inset-x-0 top-0 z-40 bg-transparent transition-colors duration-300">
+    <header className="fixed inset-x-0 top-0 z-40 bg-transparent backdrop-blur-md transition-colors duration-300">
       <Container className="flex h-20 items-center justify-between gap-4">
         <a
           href="#top"
