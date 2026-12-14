@@ -39,7 +39,7 @@ export function HeroShowcase() {
     <div className="flex flex-1 flex-col justify-center">
       <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
         {/* Left: 4 portrait style cards */}
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:col-span-7">
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:col-span-8">
           {HERO_SETS.map((item, index) => {
             const isActive = index === activeIndex;
             return (
@@ -48,7 +48,7 @@ export function HeroShowcase() {
                 type="button"
                 onClick={() => setActiveIndex(index)}
                 aria-pressed={isActive}
-                className={`group relative h-[240px] overflow-hidden rounded-xl text-left transition-all duration-300 sm:h-[320px] lg:h-[400px] xl:h-[440px] ${
+                className={`group relative h-[220px] overflow-hidden rounded-xl text-left transition-all duration-300 sm:h-[270px] lg:h-[320px] xl:h-[340px] ${
                   isActive
                     ? "ring-2 ring-[#faf7f4] ring-offset-0"
                     : "border border-white/15 opacity-85 hover:opacity-100"
@@ -75,7 +75,7 @@ export function HeroShowcase() {
         </div>
 
         {/* Right: Editorial hero title & CTA */}
-        <div className="space-y-5 lg:col-span-5 lg:justify-self-end">
+        <div className="space-y-5 lg:col-span-4 lg:justify-self-end">
           <div className="flex items-center gap-4">
             <p className="shrink-0 text-xs font-medium tracking-[0.22em] text-[#faf7f4]/80 uppercase">
               Nail Tech Salon
