@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import Image from "next/image";
-import { ArrowDown, ChevronLeft, ChevronRight } from "lucide-react";
 import { BookingButton } from "@/app/components/ui/BookingButton";
 import { siteConfig } from "@/app/content/site";
 
@@ -36,18 +35,8 @@ const HERO_SETS = [
 export function HeroShowcase() {
   const [activeIndex, setActiveIndex] = useState(0);
 
-  const handlePrev = () => {
-    setActiveIndex((prev) => (prev - 1 + HERO_SETS.length) % HERO_SETS.length);
-  };
-
-  const handleNext = () => {
-    setActiveIndex((prev) => (prev + 1) % HERO_SETS.length);
-  };
-
-  const counterText = String(activeIndex + 1).padStart(2, "0");
-
   return (
-    <div className="flex flex-1 flex-col justify-between gap-10">
+    <div className="flex flex-1 flex-col justify-center">
       <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
         {/* Left: 4 portrait style cards */}
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:col-span-7">
@@ -117,48 +106,6 @@ export function HeroShowcase() {
             />
           </div>
         </div>
-      </div>
-
-      {/* Bottom bar: 01 / 04 counter + prev/next + Explore the sets */}
-      <div className="flex items-center justify-between gap-4 pt-2">
-        <div className="flex flex-1 items-center gap-4">
-          <p className="font-serif text-2xl font-medium tracking-tight text-[#faf7f4] tabular-nums sm:text-3xl">
-            {counterText}{" "}
-            <span className="text-sm font-normal text-[#faf7f4]/60">/ 04</span>
-          </p>
-
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={handlePrev}
-              aria-label="Previous nail style"
-              className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full border border-[#faf7f4]/35 bg-[#1e1b18]/30 text-[#faf7f4] transition-colors hover:bg-[#faf7f4]/15"
-            >
-              <ChevronLeft className="h-4 w-4" aria-hidden="true" />
-            </button>
-            <button
-              type="button"
-              onClick={handleNext}
-              aria-label="Next nail style"
-              className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full border border-[#faf7f4]/35 bg-[#1e1b18]/30 text-[#faf7f4] transition-colors hover:bg-[#faf7f4]/15"
-            >
-              <ChevronRight className="h-4 w-4" aria-hidden="true" />
-            </button>
-          </div>
-
-          <span
-            aria-hidden="true"
-            className="hidden h-px w-28 bg-[#faf7f4]/25 sm:block"
-          />
-        </div>
-
-        <a
-          href="#technicians"
-          className="inline-flex min-h-[44px] items-center gap-1.5 text-xs font-medium tracking-wide text-[#faf7f4]/85 transition-colors hover:text-[#faf7f4]"
-        >
-          <span>Explore the sets</span>
-          <ArrowDown className="h-3.5 w-3.5" aria-hidden="true" />
-        </a>
       </div>
     </div>
   );
