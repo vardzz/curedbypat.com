@@ -5,7 +5,7 @@ import { galleryItems } from "@/app/content/gallery";
 import { siteConfig } from "@/app/content/site";
 
 export function Gallery() {
-  const instagramCatalogue = siteConfig.socials[0];
+  const instagramCatalogue = siteConfig.catalogueSocial;
 
   return (
     <section
