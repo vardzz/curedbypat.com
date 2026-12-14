@@ -6,7 +6,7 @@ export function Hero() {
   return (
     <section
       aria-labelledby="hero-heading"
-      className="relative flex min-h-[min(94dvh,760px)] flex-col overflow-hidden bg-[#1e1b18] pt-24 pb-8 text-[#faf7f4] sm:pt-28 sm:pb-10"
+      className="relative flex min-h-dvh flex-col overflow-hidden bg-[#1e1b18] pt-24 pb-8 text-[#faf7f4] sm:pt-28 sm:pb-10"
     >
       {/* Ambient blurred fill so non-square viewports blend seamlessly */}
       <Image
