@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { MobileMenu } from "@/app/components/layout/MobileMenu";
 import { BookingButton } from "@/app/components/ui/BookingButton";
 import { Container } from "@/app/components/ui/Container";
@@ -9,9 +10,19 @@ export function Navbar() {
       <Container className="flex h-20 items-center justify-between gap-4">
         <a
           href="#top"
-          className="font-script text-3xl tracking-wide text-[#faf7f4] transition-opacity hover:opacity-85 sm:text-4xl"
+          className="flex items-center gap-3 transition-opacity hover:opacity-85"
         >
-          {siteConfig.name}
+          <Image
+            src="/curedbypat-logo.png"
+            alt="Cured by Pat logo"
+            width={44}
+            height={44}
+            priority
+            className="h-10 w-10 rounded-full object-cover shadow-sm sm:h-11 sm:w-11"
+          />
+          <span className="font-script text-3xl tracking-wide text-[#faf7f4] sm:text-4xl">
+            {siteConfig.name}
+          </span>
         </a>
 
         <div className="flex items-center gap-6">
