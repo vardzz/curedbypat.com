@@ -80,10 +80,7 @@ export function HeroShowcase() {
             <p className="shrink-0 text-xs font-medium tracking-[0.22em] text-[#faf7f4]/80 uppercase">
               Nail Tech Salon
             </p>
-            <span
-              aria-hidden="true"
-              className="h-px flex-1 bg-[#faf7f4]/35"
-            />
+            <span aria-hidden="true" className="h-px flex-1 bg-[#faf7f4]/35" />
           </div>
 
           <h1
