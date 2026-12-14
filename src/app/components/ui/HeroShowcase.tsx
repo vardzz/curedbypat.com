@@ -48,7 +48,7 @@ export function HeroShowcase() {
                 type="button"
                 onClick={() => setActiveIndex(index)}
                 aria-pressed={isActive}
-                className={`group relative aspect-[3/4.6] overflow-hidden rounded-xl text-left transition-all duration-300 ${
+                className={`group relative h-[240px] overflow-hidden rounded-xl text-left transition-all duration-300 sm:h-[320px] lg:h-[400px] xl:h-[440px] ${
                   isActive
                     ? "ring-2 ring-[#faf7f4] ring-offset-0"
                     : "border border-white/15 opacity-85 hover:opacity-100"
