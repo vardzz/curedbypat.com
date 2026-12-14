@@ -3,6 +3,7 @@ import type { SiteConfig } from "@/app/lib/types";
 export const siteConfig: SiteConfig = {
   name: "Cured by Pat",
   tagline: "Thoughtfully detailed. Beautifully done.",
+  location: "Sta. Rosa, Laguna",
   description:
     "Thoughtfully detailed. Beautifully done. Nail services, starting rates, removal, and inspiration gallery by Cured by Pat.",
   intro:
