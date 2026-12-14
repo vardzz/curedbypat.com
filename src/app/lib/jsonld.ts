@@ -1,8 +1,9 @@
 import { removalItems } from "@/app/content/removal";
 import { services } from "@/app/content/services";
 import { siteConfig } from "@/app/content/site";
+import { getSiteUrl } from "@/app/lib/site-url";
 
-const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://curedbypat.com";
+const BASE_URL = getSiteUrl();
 
 export function buildJsonLd() {
   const offers = [

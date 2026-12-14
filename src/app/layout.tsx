@@ -8,6 +8,7 @@ import {
 import { Footer } from "@/app/components/layout/Footer";
 import { Navbar } from "@/app/components/layout/Navbar";
 import { siteConfig } from "@/app/content/site";
+import { getSiteUrl } from "@/app/lib/site-url";
 import "./globals.css";
 
 const alexBrush = Alex_Brush({
@@ -32,7 +33,7 @@ const plusJakartaSans = Plus_Jakarta_Sans({
   display: "swap",
 });
 
-const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://curedbypat.com";
+const BASE_URL = getSiteUrl();
 
 export const metadata: Metadata = {
   metadataBase: new URL(BASE_URL),
