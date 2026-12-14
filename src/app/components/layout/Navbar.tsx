@@ -3,7 +3,7 @@ import { BookingButton } from "@/app/components/ui/BookingButton";
 import { Container } from "@/app/components/ui/Container";
 import { siteConfig } from "@/app/content/site";
 
-export function Header() {
+export function Navbar() {
   return (
     <header className="absolute inset-x-0 top-0 z-40">
       <Container className="flex h-20 items-center justify-between gap-4">
@@ -45,7 +45,7 @@ export function Header() {
                 size="compact"
                 label="Book Now"
                 showArrow
-                location="header"
+                location="navbar"
               />
             </div>
             <MobileMenu nav={siteConfig.nav} brandName={siteConfig.name} />

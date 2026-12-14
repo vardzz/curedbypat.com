@@ -6,7 +6,7 @@ import {
   Plus_Jakarta_Sans,
 } from "next/font/google";
 import { Footer } from "@/app/components/layout/Footer";
-import { Header } from "@/app/components/layout/Header";
+import { Navbar } from "@/app/components/layout/Navbar";
 import { siteConfig } from "@/app/content/site";
 import "./globals.css";
 
@@ -66,7 +66,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         id="top"
         className="bg-bg text-ink flex min-h-full flex-col font-sans"
       >
-        <Header />
+        <Navbar />
         <div className="flex-1">{children}</div>
         <Footer />
         <Analytics />
