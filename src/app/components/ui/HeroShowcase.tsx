@@ -1,6 +1,3 @@
-"use client";
-
-import { useState } from "react";
 import Image from "next/image";
 import { BookingButton } from "@/app/components/ui/BookingButton";
 import { siteConfig } from "@/app/content/site";
@@ -33,45 +30,33 @@ const HERO_SETS = [
 ] as const;
 
 export function HeroShowcase() {
-  const [activeIndex, setActiveIndex] = useState(0);
-
   return (
     <div className="flex flex-1 flex-col justify-center">
       <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
-        {/* Left: 4 portrait style cards */}
+        {/* Left: 4 portrait style cards (hover-only, non-clickable) */}
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:col-span-8">
-          {HERO_SETS.map((item, index) => {
-            const isActive = index === activeIndex;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => setActiveIndex(index)}
-                aria-pressed={isActive}
-                className={`group relative h-[220px] overflow-hidden rounded-xl text-left transition-all duration-300 sm:h-[270px] lg:h-[320px] xl:h-[340px] ${
-                  isActive
-                    ? "ring-2 ring-[#faf7f4] ring-offset-0"
-                    : "border border-white/15 opacity-85 hover:opacity-100"
-                }`}
-              >
-                <Image
-                  src={item.src}
-                  alt={item.alt}
-                  fill
-                  priority={index < 2}
-                  sizes="(max-width: 640px) 45vw, (max-width: 1024px) 22vw, 180px"
-                  className="object-cover transition-transform duration-500 group-hover:scale-105"
-                />
-                <div
-                  aria-hidden="true"
-                  className="absolute inset-0 bg-gradient-to-t from-[#1e1b18]/85 via-[#1e1b18]/15 to-transparent"
-                />
-                <span className="absolute inset-x-3 bottom-3 font-serif text-sm font-medium tracking-wide text-[#faf7f4] sm:text-base">
-                  {item.label}
-                </span>
-              </button>
-            );
-          })}
+          {HERO_SETS.map((item, index) => (
+            <figure
+              key={item.id}
+              className="group relative h-[220px] overflow-hidden rounded-xl border border-white/20 opacity-90 transition-all duration-300 hover:-translate-y-1 hover:border-[#faf7f4] hover:opacity-100 hover:ring-2 hover:ring-[#faf7f4] sm:h-[270px] lg:h-[320px] xl:h-[340px]"
+            >
+              <Image
+                src={item.src}
+                alt={item.alt}
+                fill
+                priority={index < 2}
+                sizes="(max-width: 640px) 45vw, (max-width: 1024px) 22vw, 180px"
+                className="object-cover transition-transform duration-500 group-hover:scale-105"
+              />
+              <div
+                aria-hidden="true"
+                className="absolute inset-0 bg-gradient-to-t from-[#1e1b18]/85 via-[#1e1b18]/15 to-transparent"
+              />
+              <figcaption className="absolute inset-x-3 bottom-3 font-serif text-sm font-medium tracking-wide text-[#faf7f4] sm:text-base">
+                {item.label}
+              </figcaption>
+            </figure>
+          ))}
         </div>
 
         {/* Right: Editorial hero title & CTA */}
@@ -80,7 +65,10 @@ export function HeroShowcase() {
             <p className="shrink-0 text-xs font-medium tracking-[0.22em] text-[#faf7f4]/80 uppercase">
               Nail Tech Salon
             </p>
-            <span aria-hidden="true" className="h-px flex-1 bg-[#faf7f4]/35" />
+            <span
+              aria-hidden="true"
+              className="h-px flex-1 bg-[#faf7f4]/35"
+            />
           </div>
 
           <h1
