@@ -1,26 +1,53 @@
+import Image from "next/image";
+import { MapPin } from "lucide-react";
 import { BookingButton } from "@/app/components/ui/BookingButton";
 import { Container } from "@/app/components/ui/Container";
-import { SectionHeading } from "@/app/components/ui/SectionHeading";
 import { siteConfig } from "@/app/content/site";
 
 export function FinalCta() {
-  const { finalCta } = siteConfig;
+  const { finalCta, location } = siteConfig;
 
   return (
     <section
       id="book"
       aria-labelledby="final-cta-heading"
-      className="border-border bg-accent-soft/60 border-t py-16 md:py-24"
+      className="border-t border-[#2b1b12]/15 bg-[#3a271c] bg-[url('/brand/gingham.webp')] bg-[length:280px_auto] py-16 md:py-24"
     >
-      <Container className="flex flex-col items-center space-y-6 text-center">
-        <SectionHeading
-          id="final-cta-heading"
-          align="center"
-          eyebrow="Appointments"
-          title={finalCta.heading}
-          subtitle={finalCta.body}
-        />
-        <BookingButton location="final-cta" />
+      <Container>
+        <div className="mx-auto flex max-w-3xl flex-col items-center rounded-3xl border border-[#2b1b12]/12 bg-[#faf6f0] px-6 py-12 text-center text-[#2b1b12] shadow-[0_24px_60px_rgba(30,27,24,0.28)] sm:px-12 sm:py-16">
+          <Image
+            src="/curedbypat-logo.png"
+            alt="Cured by Pat emblem"
+            width={72}
+            height={72}
+            className="h-16 w-16 rounded-full object-cover shadow-sm sm:h-[72px] sm:w-[72px]"
+          />
+
+          {location ? (
+            <p className="mt-5 inline-flex items-center gap-1.5 text-xs font-semibold tracking-[0.18em] text-[#6b5747] uppercase">
+              <MapPin
+                className="h-3.5 w-3.5 text-[#7a4e36]"
+                aria-hidden="true"
+              />
+              <span>{location}</span>
+            </p>
+          ) : null}
+
+          <h2
+            id="final-cta-heading"
+            className="mt-4 max-w-xl font-serif text-3xl leading-[1.12] font-medium tracking-[-0.015em] text-[#2b1b12] sm:text-5xl"
+          >
+            {finalCta.heading}
+          </h2>
+
+          <p className="mt-4 max-w-lg font-serif text-base leading-relaxed text-[#5c493a] italic sm:text-lg">
+            {finalCta.body}
+          </p>
+
+          <div className="mt-8">
+            <BookingButton variant="dark" showArrow location="final-cta" />
+          </div>
+        </div>
       </Container>
     </section>
   );
