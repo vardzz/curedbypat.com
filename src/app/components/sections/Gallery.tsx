@@ -1,8 +1,12 @@
+import { ArrowUpRight } from "lucide-react";
 import { Container } from "@/app/components/ui/Container";
 import { GalleryGrid } from "@/app/components/ui/GalleryGrid";
 import { galleryItems } from "@/app/content/gallery";
+import { siteConfig } from "@/app/content/site";
 
 export function Gallery() {
+  const instagramCatalogue = siteConfig.socials[0];
+
   return (
     <section
       id="gallery"
@@ -25,6 +29,43 @@ export function Gallery() {
       </Container>
 
       <GalleryGrid items={galleryItems} />
+
+      {instagramCatalogue ? (
+        <Container className="mt-10 flex justify-center">
+          <a
+            href={instagramCatalogue.href}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex min-h-[44px] items-center gap-3 rounded-full border border-[#2b1b12]/15 bg-surface px-6 py-3 text-sm font-medium text-[#2b1b12] shadow-xs transition-colors hover:bg-[#efe5d8]"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+              className="h-4 w-4 shrink-0 text-[#7a4e36]"
+            >
+              <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
+              <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+              <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
+            </svg>
+            <span>
+              Visit{" "}
+              <strong className="font-semibold text-[#7a4e36]">
+                {instagramCatalogue.label}
+              </strong>{" "}
+              on Instagram to look for more designs
+            </span>
+            <ArrowUpRight
+              className="h-4 w-4 shrink-0 text-[#6b5747]"
+              aria-hidden="true"
+            />
+          </a>
+        </Container>
+      ) : null}
     </section>
   );
 }
