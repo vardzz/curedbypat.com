@@ -14,7 +14,12 @@ export const siteConfig: SiteConfig = {
     { label: "Gallery", href: "#gallery" },
     { label: "FAQ", href: "#faq" },
   ],
-  socials: [],
+  socials: [
+    {
+      label: "@curedbypat_catalogue",
+      href: "https://www.instagram.com/curedbypat_catalogue/",
+    },
+  ],
   bookingChannel: {
     type: "anchor",
     url: "#book",
