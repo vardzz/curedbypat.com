@@ -1,5 +1,4 @@
 import { Container } from "@/app/components/ui/Container";
-import { SectionHeading } from "@/app/components/ui/SectionHeading";
 import { TechnicianCard } from "@/app/components/ui/TechnicianCard";
 import { technicians } from "@/app/content/technicians";
 
@@ -8,15 +7,32 @@ export function Technicians() {
     <section
       id="technicians"
       aria-labelledby="technicians-heading"
-      className="py-14 md:py-20"
+      className="bg-[#faf6f0] py-16 md:py-24"
     >
-      <Container className="space-y-8">
-        <SectionHeading
-          id="technicians-heading"
-          eyebrow="Our Team"
-          title="Meet your nailtechs"
-          subtitle="Base prices are starting rates for a plain set. Choose a nailtech based on your preferred service and style."
-        />
+      <Container className="space-y-10">
+        <div className="max-w-lg space-y-3">
+          <div className="flex items-center gap-3">
+            <span aria-hidden="true" className="h-px w-10 bg-[#2b1b12]/25" />
+            <p className="text-[11px] font-semibold tracking-[0.22em] text-[#6b5747] uppercase">
+              Our Team
+            </p>
+            <span aria-hidden="true" className="h-px w-10 bg-[#2b1b12]/25" />
+          </div>
+
+          <h2
+            id="technicians-heading"
+            className="font-serif text-4xl leading-[1.1] font-medium tracking-[-0.015em] text-[#2b1b12] sm:text-5xl"
+          >
+            Meet your{" "}
+            <em className="font-normal text-[#7a4e36] italic">nailtechs</em>
+          </h2>
+
+          <p className="font-serif text-base leading-relaxed text-[#5c493a] italic sm:text-lg">
+            Base prices are starting rates for a plain set. Choose a nailtech
+            based on your preferred service and style.
+          </p>
+        </div>
+
         <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
           {technicians.map((technician) => (
             <TechnicianCard key={technician.id} technician={technician} />
