@@ -34,6 +34,18 @@ export function buildJsonLd() {
     description: siteConfig.description,
     url: BASE_URL,
     image: `${BASE_URL}/opengraph-image.png`,
+    ...(siteConfig.location
+      ? {
+          address: {
+            "@type": "PostalAddress",
+            streetAddress: siteConfig.location,
+            addressLocality: "Biñan City",
+            addressRegion: "Laguna",
+            postalCode: "4024",
+            addressCountry: "PH",
+          },
+        }
+      : {}),
     ...(siteConfig.socials.length > 0
       ? { sameAs: siteConfig.socials.map((s) => s.href) }
       : {}),
