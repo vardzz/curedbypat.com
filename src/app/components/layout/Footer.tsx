@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { ArrowUp, MapPin } from "lucide-react";
+import { MapPin } from "lucide-react";
 import { Container } from "@/app/components/ui/Container";
 import { siteConfig } from "@/app/content/site";
 
@@ -60,14 +60,6 @@ export function Footer() {
               <span>{social.label}</span>
             </a>
           ))}
-
-          <a
-            href="#top"
-            className="inline-flex min-h-[44px] items-center gap-1.5 font-medium text-[#faf7f4] transition-opacity hover:opacity-80"
-          >
-            <span>Back to top</span>
-            <ArrowUp className="h-4 w-4" aria-hidden="true" />
-          </a>
         </div>
       </Container>
 
