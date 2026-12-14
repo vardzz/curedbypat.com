@@ -3,7 +3,7 @@ import type { SiteConfig } from "@/app/lib/types";
 export const siteConfig: SiteConfig = {
   name: "Cured by Pat",
   tagline: "Thoughtfully detailed. Beautifully done.",
-  location: "Sta. Rosa, Laguna",
+  location: "Jubilation Enclave- North, Biñan City 4024",
   description:
     "Thoughtfully detailed. Beautifully done. Nail services, starting rates, removal, and inspiration gallery by Cured by Pat.",
   intro:
@@ -17,10 +17,14 @@ export const siteConfig: SiteConfig = {
   ],
   socials: [
     {
-      label: "@curedbypat_catalogue",
-      href: "https://www.instagram.com/curedbypat_catalogue/",
+      label: "@curedbypat.x",
+      href: "https://www.instagram.com/curedbypat.x/",
     },
   ],
+  catalogueSocial: {
+    label: "@curedbypat_catalogue",
+    href: "https://www.instagram.com/curedbypat_catalogue/",
+  },
   bookingChannel: {
     type: "anchor",
     url: "#book",

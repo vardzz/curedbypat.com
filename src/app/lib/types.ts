@@ -22,6 +22,7 @@ export type SiteConfig = {
   intro: string;
   nav: NavLink[];
   socials: SocialLink[];
+  catalogueSocial?: SocialLink;
   bookingChannel: BookingChannel;
   customDesigns: {
     heading: string;
