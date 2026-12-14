@@ -47,9 +47,13 @@ export type Technician = {
 export type Service = {
   id: string;
   name: string;
+  subtitle?: string;
   category: "set" | "pedicure" | "addon";
   startingPrice?: number;
   note?: string;
+  priceNote?: string;
+  image?: string;
+  imageAlt?: string;
 };
 
 export type RemovalItem = {
