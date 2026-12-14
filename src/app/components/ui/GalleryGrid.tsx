@@ -2,7 +2,6 @@
 
 import { useRef, useState } from "react";
 import Image from "next/image";
-import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Container } from "@/app/components/ui/Container";
 import { Lightbox } from "@/app/components/ui/Lightbox";
 import type { GalleryItem } from "@/app/lib/types";
@@ -12,10 +11,7 @@ type GalleryGridProps = {
 };
 
 export function GalleryGrid({ items }: GalleryGridProps) {
-  const [currentIndex, setCurrentIndex] = useState(0);
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
-  const trackRef = useRef<HTMLDivElement>(null);
-  const slideRefs = useRef<Array<HTMLDivElement | null>>([]);
   const triggerRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const lastIndexRef = useRef<number | null>(null);
 
@@ -30,34 +26,6 @@ export function GalleryGrid({ items }: GalleryGridProps) {
       </Container>
     );
   }
-
-  const scrollToSlide = (index: number) => {
-    setCurrentIndex(index);
-    const track = trackRef.current;
-    const slide = slideRefs.current[index];
-    if (!track || !slide) return;
-
-    const prefersReducedMotion = window.matchMedia(
-      "(prefers-reduced-motion: reduce)",
-    ).matches;
-
-    const paddingLeft = Number.parseFloat(
-      getComputedStyle(track).paddingLeft || "0",
-    );
-
-    track.scrollTo({
-      left: Math.max(0, slide.offsetLeft - paddingLeft),
-      behavior: prefersReducedMotion ? "auto" : "smooth",
-    });
-  };
-
-  const handlePrev = () => {
-    scrollToSlide((currentIndex - 1 + items.length) % items.length);
-  };
-
-  const handleNext = () => {
-    scrollToSlide((currentIndex + 1) % items.length);
-  };
 
   const handleOpenLightbox = (index: number) => {
     lastIndexRef.current = index;
@@ -76,16 +44,10 @@ export function GalleryGrid({ items }: GalleryGridProps) {
 
   return (
     <>
-      <div
-        ref={trackRef}
-        className="flex snap-x snap-mandatory scroll-pl-4 gap-5 overflow-x-auto scroll-smooth pr-0 pl-4 [scrollbar-width:none] sm:scroll-pl-6 sm:gap-7 sm:pl-6 lg:scroll-pl-[max(2rem,calc((100vw-72rem)/2+2rem))] lg:pl-[max(2rem,calc((100vw-72rem)/2+2rem))] [&::-webkit-scrollbar]:hidden"
-      >
+      <div className="flex snap-x snap-mandatory scroll-pl-4 gap-5 overflow-x-auto scroll-smooth pr-0 pl-4 [scrollbar-width:none] sm:scroll-pl-6 sm:gap-7 sm:pl-6 lg:scroll-pl-[max(2rem,calc((100vw-72rem)/2+2rem))] lg:pl-[max(2rem,calc((100vw-72rem)/2+2rem))] [&::-webkit-scrollbar]:hidden">
         {items.map((item, index) => (
           <div
             key={item.id}
-            ref={(el) => {
-              slideRefs.current[index] = el;
-            }}
             className="w-[86%] shrink-0 snap-start sm:w-[76%] lg:w-[72%]"
           >
             <button
@@ -106,39 +68,9 @@ export function GalleryGrid({ items }: GalleryGridProps) {
                 className="object-cover transition-transform duration-500 group-hover:scale-[1.02]"
               />
             </button>
-
-            <p className="mt-3 text-sm font-medium text-[#2b1b12] sm:text-base">
-              {item.caption ?? item.alt}
-            </p>
           </div>
         ))}
       </div>
-
-      {/* Circular prev/next controls */}
-      <Container className="mt-6">
-        <div className="flex items-center gap-2.5">
-          <button
-            type="button"
-            onClick={handlePrev}
-            aria-label="Previous work"
-            className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full border border-[#2b1b12]/15 bg-surface text-[#2b1b12] shadow-xs transition-colors hover:bg-[#efe5d8]"
-          >
-            <ChevronLeft className="h-4 w-4" aria-hidden="true" />
-          </button>
-          <button
-            type="button"
-            onClick={handleNext}
-            aria-label="Next work"
-            className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full border border-[#2b1b12]/15 bg-surface text-[#2b1b12] shadow-xs transition-colors hover:bg-[#efe5d8]"
-          >
-            <ChevronRight className="h-4 w-4" aria-hidden="true" />
-          </button>
-          <span className="ml-2 text-xs font-medium text-[#6b5747] tabular-nums">
-            {String(currentIndex + 1).padStart(2, "0")} /{" "}
-            {String(items.length).padStart(2, "0")}
-          </span>
-        </div>
-      </Container>
 
       <Lightbox
         items={items}
