@@ -15,8 +15,9 @@ export function Navbar() {
           <Image
             src="/curedbypat-logo.png"
             alt="Cured by Pat logo"
-            width={44}
-            height={44}
+            width={96}
+            height={96}
+            quality={100}
             priority
             className="h-10 w-10 rounded-full object-cover shadow-sm sm:h-11 sm:w-11"
           />
