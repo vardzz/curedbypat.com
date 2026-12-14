@@ -45,7 +45,7 @@ export function Pricing() {
       {/* Warm brass wall sconce lamp (top-right) */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute top-10 right-6 z-10 hidden sm:right-12 sm:block lg:right-20 lg:top-14"
+        className="pointer-events-none absolute top-10 right-6 z-10 hidden sm:right-12 sm:block lg:top-14 lg:right-20"
       >
         <div className="relative h-44 w-28">
           <div className="absolute -top-6 -left-8 h-40 w-40 rounded-full bg-[#ffdf9e]/45 blur-2xl" />
@@ -74,8 +74,22 @@ export function Pricing() {
               strokeWidth="1.5"
             />
             {/* Brass stem & arm */}
-            <rect x="56" y="76" width="8" height="82" rx="3" fill="url(#brassMetal)" />
-            <rect x="58" y="106" width="38" height="7" rx="3" fill="url(#brassMetal)" />
+            <rect
+              x="56"
+              y="76"
+              width="8"
+              height="82"
+              rx="3"
+              fill="url(#brassMetal)"
+            />
+            <rect
+              x="58"
+              y="106"
+              width="38"
+              height="7"
+              rx="3"
+              fill="url(#brassMetal)"
+            />
             {/* Wall mount backplate */}
             <circle cx="96" cy="110" r="18" fill="url(#brassMetal)" />
             <circle cx="96" cy="110" r="13" fill="#8C6635" opacity="0.45" />
