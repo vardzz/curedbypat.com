@@ -1,6 +1,5 @@
 import { ChevronDown } from "lucide-react";
 import { Container } from "@/app/components/ui/Container";
-import { SectionHeading } from "@/app/components/ui/SectionHeading";
 import { faqItems } from "@/app/content/faq";
 
 export function Faq() {
@@ -8,32 +7,49 @@ export function Faq() {
     <section
       id="faq"
       aria-labelledby="faq-heading"
-      className="border-border border-t py-14 md:py-20"
+      className="border-t border-[#2b1b12]/10 bg-[#faf6f0] py-16 md:py-24"
     >
-      <Container className="space-y-8">
-        <SectionHeading
-          id="faq-heading"
-          eyebrow="FAQ"
-          title="Frequently asked questions"
-        />
-        <div className="space-y-3">
-          {faqItems.map((item) => (
-            <details
-              key={item.id}
-              className="group border-border bg-surface shadow-card rounded-lg border"
-            >
-              <summary className="text-ink flex min-h-[44px] cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 text-base font-semibold sm:px-6">
-                <span>{item.question}</span>
-                <ChevronDown
-                  aria-hidden="true"
-                  className="text-ink-muted h-5 w-5 shrink-0 transition-transform duration-200 group-open:rotate-180"
-                />
-              </summary>
-              <p className="border-border text-ink-muted border-t px-5 py-4 text-sm leading-relaxed sm:px-6 sm:text-base">
-                {item.answer}
+      <Container>
+        <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-12">
+          <div className="space-y-3 lg:col-span-4">
+            <div className="flex items-center gap-3">
+              <span aria-hidden="true" className="h-px w-10 bg-[#2b1b12]/25" />
+              <p className="text-[11px] font-semibold tracking-[0.22em] text-[#6b5747] uppercase">
+                FAQ
               </p>
-            </details>
-          ))}
+            </div>
+            <h2
+              id="faq-heading"
+              className="font-serif text-4xl leading-[1.1] font-medium tracking-[-0.015em] text-[#2b1b12]"
+            >
+              Common{" "}
+              <em className="font-normal text-[#7a4e36] italic">questions</em>
+            </h2>
+          </div>
+
+          <div className="divide-y divide-[#2b1b12]/12 border-y border-[#2b1b12]/12 lg:col-span-8">
+            {faqItems.map((item, index) => (
+              <details key={item.id} className="group py-2">
+                <summary className="flex min-h-[48px] cursor-pointer list-none items-center justify-between gap-4 py-3 text-left">
+                  <span className="flex items-baseline gap-5 sm:gap-8">
+                    <span className="shrink-0 font-serif text-lg font-medium text-[#7a4e36] tabular-nums">
+                      {String(index + 1).padStart(2, "0")}
+                    </span>
+                    <span className="font-serif text-xl font-medium text-[#2b1b12] sm:text-2xl">
+                      {item.question}
+                    </span>
+                  </span>
+                  <ChevronDown
+                    aria-hidden="true"
+                    className="h-5 w-5 shrink-0 text-[#6b5747] transition-transform duration-200 group-open:rotate-180"
+                  />
+                </summary>
+                <p className="pb-4 pl-10 text-sm leading-relaxed text-[#5c493a] sm:pl-14 sm:text-base">
+                  {item.answer}
+                </p>
+              </details>
+            ))}
+          </div>
         </div>
       </Container>
     </section>
