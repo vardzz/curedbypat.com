@@ -1,13 +1,12 @@
 import Image from "next/image";
-import { BookingButton } from "@/app/components/ui/BookingButton";
 import { Container } from "@/app/components/ui/Container";
-import { siteConfig } from "@/app/content/site";
+import { HeroShowcase } from "@/app/components/ui/HeroShowcase";
 
 export function Hero() {
   return (
     <section
       aria-labelledby="hero-heading"
-      className="relative overflow-hidden border-b border-border bg-[#1e1b18] py-20 text-[#faf7f4] md:py-28 lg:py-32"
+      className="relative flex min-h-[min(94dvh,760px)] flex-col overflow-hidden bg-[#1e1b18] pt-24 pb-8 text-[#faf7f4] sm:pt-28 sm:pb-10"
     >
       <Image
         src="/brand/hero-salon.webp"
@@ -20,46 +19,15 @@ export function Hero() {
 
       <div
         aria-hidden="true"
-        className="absolute inset-0 bg-gradient-to-r from-[#1e1b18]/85 via-[#1e1b18]/70 to-[#1e1b18]/55"
+        className="absolute inset-0 bg-gradient-to-r from-[#1e1b18]/75 via-[#1e1b18]/55 to-[#1e1b18]/65"
+      />
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 bg-gradient-to-t from-[#1e1b18]/70 via-transparent to-[#1e1b18]/45"
       />
 
-      <Container className="relative z-10">
-        <div className="max-w-2xl space-y-6">
-          <div className="flex items-center gap-4">
-            <p className="text-xs font-semibold tracking-[0.18em] text-[#f2ece6] uppercase">
-              Nail Tech Salon
-            </p>
-            <span
-              aria-hidden="true"
-              className="h-px w-16 bg-[#f2ece6]/40 sm:w-24"
-            />
-          </div>
-
-          <h1
-            id="hero-heading"
-            className="font-serif text-5xl leading-[1.05] font-semibold tracking-[-0.02em] text-[#faf7f4] sm:text-6xl lg:text-7xl"
-          >
-            Cured <em className="font-normal italic">by</em> Pat
-          </h1>
-
-          <p className="font-serif text-xl italic text-[#f2ece6] sm:text-2xl">
-            {siteConfig.tagline}
-          </p>
-
-          <p className="max-w-xl text-base leading-relaxed text-[#f2ece6]/90">
-            {siteConfig.intro}
-          </p>
-
-          <div className="flex flex-wrap items-center gap-3 pt-2">
-            <BookingButton location="hero" />
-            <a
-              href="#technicians"
-              className="inline-flex min-h-[44px] items-center justify-center rounded-full border border-[#faf7f4]/40 bg-[#1e1b18]/50 px-6 py-2.5 text-sm font-semibold text-[#faf7f4] backdrop-blur-xs transition-colors hover:bg-[#faf7f4]/15"
-            >
-              Explore the sets
-            </a>
-          </div>
-        </div>
+      <Container className="relative z-10 flex flex-1 flex-col">
+        <HeroShowcase />
       </Container>
     </section>
   );
