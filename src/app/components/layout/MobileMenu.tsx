@@ -40,7 +40,7 @@ export function MobileMenu({ nav, brandName }: MobileMenuProps) {
         aria-label="Open navigation menu"
         aria-expanded={isOpen}
         aria-controls="mobile-nav-dialog"
-        className="border-border bg-surface text-ink hover:bg-surface-muted inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-md border transition-colors"
+        className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-md border border-[#faf7f4]/30 bg-[#1e1b18]/40 text-[#faf7f4] transition-colors hover:bg-[#1e1b18]/70"
       >
         <Menu className="h-5 w-5" aria-hidden="true" />
       </button>

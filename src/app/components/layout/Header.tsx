@@ -5,35 +5,51 @@ import { siteConfig } from "@/app/content/site";
 
 export function Header() {
   return (
-    <header className="border-border bg-bg/95 sticky top-0 z-40 border-b backdrop-blur">
-      <Container className="flex h-16 items-center justify-between gap-4">
+    <header className="absolute inset-x-0 top-0 z-40">
+      <Container className="flex h-20 items-center justify-between gap-4">
         <a
           href="#top"
-          className="text-ink font-serif text-xl font-semibold tracking-tight sm:text-2xl"
+          className="font-script text-3xl tracking-wide text-[#faf7f4] transition-opacity hover:opacity-85 sm:text-4xl"
         >
           {siteConfig.name}
         </a>
 
-        <nav aria-label="Primary navigation" className="hidden md:block">
-          <ul className="flex items-center gap-6">
-            {siteConfig.nav.map((item) => (
-              <li key={item.href}>
+        <div className="flex items-center gap-6">
+          <nav aria-label="Primary navigation" className="hidden md:block">
+            <ul className="flex items-center gap-7">
+              <li>
                 <a
-                  href={item.href}
-                  className="text-ink-muted hover:text-ink text-sm font-medium transition-colors"
+                  href="#top"
+                  className="border-b border-[#faf7f4]/80 pb-0.5 text-sm font-medium text-[#faf7f4]"
                 >
-                  {item.label}
+                  Home
                 </a>
               </li>
-            ))}
-          </ul>
-        </nav>
+              {siteConfig.nav.map((item) => (
+                <li key={item.href}>
+                  <a
+                    href={item.href}
+                    className="text-sm font-medium text-[#faf7f4]/80 transition-colors hover:text-[#faf7f4]"
+                  >
+                    {item.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
 
-        <div className="flex items-center gap-2">
-          <div className="hidden sm:block">
-            <BookingButton size="compact" location="header" />
+          <div className="flex items-center gap-2">
+            <div className="hidden sm:block">
+              <BookingButton
+                variant="dark"
+                size="compact"
+                label="Book Now"
+                showArrow
+                location="header"
+              />
+            </div>
+            <MobileMenu nav={siteConfig.nav} brandName={siteConfig.name} />
           </div>
-          <MobileMenu nav={siteConfig.nav} brandName={siteConfig.name} />
         </div>
       </Container>
     </header>
