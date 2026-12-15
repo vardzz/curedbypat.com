@@ -9,7 +9,7 @@ export function Footer() {
       <Container className="flex flex-col gap-8 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-4">
           <Image
-            src="/curedbypat-logo.png"
+            src="/brand/logo-badge.webp"
             alt="Cured by Pat logo"
             width={44}
             height={44}

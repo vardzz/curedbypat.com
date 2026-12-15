@@ -39,7 +39,7 @@ export function Navbar() {
           className="flex items-center gap-3 transition-opacity hover:opacity-85"
         >
           <Image
-            src="/curedbypat-logo.png"
+            src="/brand/logo-badge.webp"
             alt="Cured by Pat logo"
             width={96}
             height={96}

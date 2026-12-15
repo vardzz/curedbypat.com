@@ -16,7 +16,7 @@ export function FinalCta() {
       <Container>
         <div className="mx-auto flex max-w-3xl flex-col items-center rounded-3xl border border-[#2b1b12]/12 bg-[#faf6f0] px-6 py-12 text-center text-[#2b1b12] shadow-[0_24px_60px_rgba(30,27,24,0.28)] sm:px-12 sm:py-16">
           <Image
-            src="/curedbypat-logo.png"
+            src="/brand/logo-badge.webp"
             alt="Cured by Pat emblem"
             width={72}
             height={72}

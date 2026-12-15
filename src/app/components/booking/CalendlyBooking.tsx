@@ -280,7 +280,7 @@ export function CalendlyBooking() {
         <div className="space-y-6">
           <div className="flex items-center gap-3">
             <Image
-              src="/curedbypat-logo.png"
+              src="/brand/logo-badge.webp"
               alt="Cured by Pat logo"
               width={48}
               height={48}
