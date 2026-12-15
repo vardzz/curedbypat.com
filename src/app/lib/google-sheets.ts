@@ -24,19 +24,27 @@ const SHEETS_SCOPE = "https://www.googleapis.com/auth/spreadsheets";
 const TOKEN_URL = "https://oauth2.googleapis.com/token";
 const SHEET_RANGE = "Bookings!A:Q";
 
+function extractSheetId(raw: string): string {
+  const match = raw.match(/\/spreadsheets\/d\/([a-zA-Z0-9-_]+)/);
+  if (match?.[1]) {
+    return match[1];
+  }
+  return raw.replace(/^["']|["']$/g, "").trim();
+}
+
 function getSheetsConfig() {
-  const sheetId = process.env.GOOGLE_SHEET_ID?.trim();
+  const rawSheetId = process.env.GOOGLE_SHEET_ID?.trim();
   const clientEmail = process.env.GOOGLE_SERVICE_ACCOUNT_EMAIL?.trim();
   const rawKey = process.env.GOOGLE_PRIVATE_KEY?.trim();
 
-  if (!sheetId || !clientEmail || !rawKey) {
+  if (!rawSheetId || !clientEmail || !rawKey) {
     return null;
   }
 
   return {
-    sheetId,
-    clientEmail,
-    privateKey: rawKey.replace(/\\n/g, "\n"),
+    sheetId: extractSheetId(rawSheetId),
+    clientEmail: clientEmail.replace(/^["']|["']$/g, ""),
+    privateKey: rawKey.replace(/^["']|["']$/g, "").replace(/\\n/g, "\n"),
   };
 }
 
