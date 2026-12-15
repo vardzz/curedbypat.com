@@ -3,11 +3,11 @@ import type { SiteConfig } from "@/app/lib/types";
 export const siteConfig: SiteConfig = {
   name: "Cured by Pat",
   tagline: "Thoughtfully detailed. Beautifully done.",
-  location: "Jubilation Enclave- North, Biñan City 4024",
+  location: "17 Cooperation St., B37 L3, Jubilation Enclave - North, Biñan, Laguna",
   description:
     "Thoughtfully detailed. Beautifully done. Nail services, starting rates, removal, and inspiration gallery by Cured by Pat.",
   intro:
-    "Thoughtfully detailed nail care, from structured overlays and soft gel extensions to dry pedicures and custom nail art.",
+    "Every set at Cured by Pat is finished with careful preparation, attention to detail, and our signature clean manicure approach. Explore our nailtechs, their specializations, and starting rates below.",
   nav: [
     { label: "Nailtechs", href: "/#technicians" },
     { label: "Pricing", href: "/#pricing" },
@@ -32,12 +32,12 @@ export const siteConfig: SiteConfig = {
   },
   customDesigns: {
     heading: "Have a specific nail inspiration in mind?",
-    body: "Send us your inspiration photo so we can check nail length, complexity, and add-ons before your appointment.",
+    body: "We welcome customized designs, detailed nail art, and unique sets tailored to your preferences. Since pricing varies depending on the design, length, materials, and complexity, please send us your inspiration photo for an exact quotation before booking.",
     note: "Custom designs are individually quoted.",
     ctaLabel: "Request a quote",
   },
   finalCta: {
     heading: "Ready for your next nail appointment?",
-    body: "Booking link coming soon. Check our starting rates and nailtech specializations above so you know what to request.",
+    body: "Visit our booking page to check available schedules and reserve your preferred nailtech.",
   },
 };
