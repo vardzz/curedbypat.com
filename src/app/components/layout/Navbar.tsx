@@ -3,12 +3,14 @@
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { MobileMenu } from "@/app/components/layout/MobileMenu";
 import { BookingButton } from "@/app/components/ui/BookingButton";
 import { Container } from "@/app/components/ui/Container";
 import { siteConfig } from "@/app/content/site";
 
 export function Navbar() {
+  const pathname = usePathname();
   const [isLightBg, setIsLightBg] = useState(false);
 
   useEffect(() => {
@@ -29,7 +31,7 @@ export function Navbar() {
       window.removeEventListener("scroll", updateContrast);
       window.removeEventListener("resize", updateContrast);
     };
-  }, []);
+  }, [pathname]);
 
   return (
     <header className="fixed inset-x-0 top-0 z-40 bg-transparent backdrop-blur-md transition-colors duration-300">
@@ -62,10 +64,14 @@ export function Navbar() {
               <li>
                 <Link
                   href="/"
-                  className={`border-b pb-0.5 text-sm font-medium transition-colors duration-300 ${
-                    isLightBg
-                      ? "border-ink/80 text-ink"
-                      : "border-[#faf7f4]/80 text-[#faf7f4]"
+                  className={`pb-0.5 text-sm font-medium transition-colors duration-300 ${
+                    pathname === "/"
+                      ? isLightBg
+                        ? "border-ink/80 text-ink border-b"
+                        : "border-b border-[#faf7f4]/80 text-[#faf7f4]"
+                      : isLightBg
+                        ? "text-ink-muted hover:text-ink"
+                        : "text-[#faf7f4]/80 hover:text-[#faf7f4]"
                   }`}
                 >
                   Home
@@ -73,7 +79,7 @@ export function Navbar() {
               </li>
               {siteConfig.nav.map((item) => (
                 <li key={item.href}>
-                  <a
+                  <Link
                     href={item.href}
                     className={`text-sm font-medium transition-colors duration-300 ${
                       isLightBg
@@ -82,7 +88,7 @@ export function Navbar() {
                     }`}
                   >
                     {item.label}
-                  </a>
+                  </Link>
                 </li>
               ))}
             </ul>
