@@ -23,6 +23,7 @@ export type SheetBookingRow = {
 const SHEETS_SCOPE = "https://www.googleapis.com/auth/spreadsheets";
 const TOKEN_URL = "https://oauth2.googleapis.com/token";
 const SHEET_RANGE = "Bookings!A:Q";
+const BLOCKED_CLIENTS_RANGE = "BlockedClients!A:F";
 
 function extractSheetId(raw: string): string {
   const match = raw.match(/\/spreadsheets\/d\/([a-zA-Z0-9-_]+)/);
@@ -134,6 +135,84 @@ function normalizeSheetTime(raw: string): string {
 
 export function isGoogleSheetsConfigured(): boolean {
   return getSheetsConfig() !== null;
+}
+
+function normalizePhone(raw: string): string {
+  const digits = raw.replace(/\D/g, "");
+  if (!digits) return "";
+  if (digits.startsWith("09") && digits.length === 11) {
+    return `63${digits.slice(1)}`;
+  }
+  if (digits.startsWith("9") && digits.length === 10) {
+    return `63${digits}`;
+  }
+  return digits;
+}
+
+function normalizeInstagram(raw: string): string {
+  return raw.trim().replace(/^@+/, "").toLowerCase();
+}
+
+function normalizeEmail(raw: string): string {
+  return raw.trim().toLowerCase();
+}
+
+function isRowActive(raw: string | undefined): boolean {
+  const value = (raw ?? "").trim().toLowerCase();
+  return value === "true" || value === "yes" || value === "1";
+}
+
+export async function isClientBlocked(client: {
+  phone: string;
+  instagramHandle: string;
+  email: string;
+}): Promise<boolean> {
+  const config = getSheetsConfig();
+  if (!config) {
+    return false;
+  }
+
+  const targetPhone = normalizePhone(client.phone);
+  const targetIg = normalizeInstagram(client.instagramHandle);
+  const targetEmail = normalizeEmail(client.email);
+
+  if (!targetPhone && !targetIg && !targetEmail) {
+    return false;
+  }
+
+  const token = await getAccessToken(config.clientEmail, config.privateKey);
+  const url = `https://sheets.googleapis.com/v4/spreadsheets/${config.sheetId}/values/${encodeURIComponent(BLOCKED_CLIENTS_RANGE)}`;
+
+  const res = await fetch(url, {
+    headers: { Authorization: `Bearer ${token}` },
+    cache: "no-store",
+  });
+
+  if (!res.ok) {
+    const text = await res.text();
+    // If the BlockedClients tab has not been created yet, allow bookings gracefully.
+    if (res.status === 400 && text.includes("Unable to parse range")) {
+      return false;
+    }
+    throw new Error(`Google Sheets blocked-clients read failed (${res.status}): ${text}`);
+  }
+
+  const data = (await res.json()) as { values?: string[][] };
+  const rows = data.values ?? [];
+
+  for (const row of rows.slice(1)) {
+    if (!isRowActive(row[5])) continue;
+
+    const rowPhone = normalizePhone(row[0] ?? "");
+    const rowIg = normalizeInstagram(row[1] ?? "");
+    const rowEmail = normalizeEmail(row[2] ?? "");
+
+    if (targetPhone && rowPhone && targetPhone === rowPhone) return true;
+    if (targetIg && rowIg && targetIg === rowIg) return true;
+    if (targetEmail && rowEmail && targetEmail === rowEmail) return true;
+  }
+
+  return false;
 }
 
 export async function getBookedSlotsForDate(
