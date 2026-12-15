@@ -9,11 +9,11 @@ export const siteConfig: SiteConfig = {
   intro:
     "Thoughtfully detailed nail care, from structured overlays and soft gel extensions to dry pedicures and custom nail art.",
   nav: [
-    { label: "Nailtechs", href: "#technicians" },
-    { label: "Pricing", href: "#pricing" },
-    { label: "Removal", href: "#removal" },
-    { label: "Gallery", href: "#gallery" },
-    { label: "FAQ", href: "#faq" },
+    { label: "Nailtechs", href: "/#technicians" },
+    { label: "Pricing", href: "/#pricing" },
+    { label: "Removal", href: "/#removal" },
+    { label: "Gallery", href: "/#gallery" },
+    { label: "FAQ", href: "/#faq" },
   ],
   socials: [
     {
@@ -26,8 +26,8 @@ export const siteConfig: SiteConfig = {
     href: "https://www.instagram.com/curedbypat_catalogue/",
   },
   bookingChannel: {
-    type: "anchor",
-    url: "#book",
+    type: "internal-link",
+    url: "/book",
     label: "Book now",
   },
   customDesigns: {

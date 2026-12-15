@@ -1,5 +1,5 @@
 export type BookingChannel = {
-  type: "instagram-dm" | "messenger" | "external-link" | "anchor";
+  type: "instagram-dm" | "messenger" | "external-link" | "internal-link" | "anchor";
   url: string;
   label: string;
 };

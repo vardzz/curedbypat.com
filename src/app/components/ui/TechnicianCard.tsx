@@ -79,6 +79,7 @@ export function TechnicianCard({ technician }: TechnicianCardProps) {
             variant="dark"
             label={`Book with ${technician.name}`}
             showArrow
+            query={`tech=${technician.id}`}
             location={`tech-${technician.id}`}
             className="w-full text-xs sm:text-sm"
           />

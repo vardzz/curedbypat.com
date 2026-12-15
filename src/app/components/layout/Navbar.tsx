@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { MobileMenu } from "@/app/components/layout/MobileMenu";
 import { BookingButton } from "@/app/components/ui/BookingButton";
 import { Container } from "@/app/components/ui/Container";
@@ -33,8 +34,8 @@ export function Navbar() {
   return (
     <header className="fixed inset-x-0 top-0 z-40 bg-transparent backdrop-blur-md transition-colors duration-300">
       <Container className="flex h-20 items-center justify-between gap-4">
-        <a
-          href="#top"
+        <Link
+          href="/"
           className="flex items-center gap-3 transition-opacity hover:opacity-85"
         >
           <Image
@@ -53,14 +54,14 @@ export function Navbar() {
           >
             {siteConfig.name}
           </span>
-        </a>
+        </Link>
 
         <div className="flex items-center gap-6">
           <nav aria-label="Primary navigation" className="hidden md:block">
             <ul className="flex items-center gap-7">
               <li>
-                <a
-                  href="#top"
+                <Link
+                  href="/"
                   className={`border-b pb-0.5 text-sm font-medium transition-colors duration-300 ${
                     isLightBg
                       ? "border-ink/80 text-ink"
@@ -68,7 +69,7 @@ export function Navbar() {
                   }`}
                 >
                   Home
-                </a>
+                </Link>
               </li>
               {siteConfig.nav.map((item) => (
                 <li key={item.href}>
