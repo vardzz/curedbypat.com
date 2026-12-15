@@ -1,0 +1,747 @@
+"use client";
+
+import { useEffect, useMemo, useState } from "react";
+import Image from "next/image";
+import Link from "next/link";
+import { useSearchParams } from "next/navigation";
+import {
+  ArrowLeft,
+  ArrowRight,
+  CalendarDays,
+  CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
+  Clock,
+  Globe,
+  MapPin,
+} from "lucide-react";
+import { removalItems } from "@/app/content/removal";
+import { services } from "@/app/content/services";
+import { siteConfig } from "@/app/content/site";
+import { technicians } from "@/app/content/technicians";
+import {
+  DAILY_TIME_SLOTS,
+  getManilaTodayString,
+  isSlotInPastForToday,
+} from "@/app/lib/booking-slots";
+import { formatPeso } from "@/app/lib/format";
+
+type AvailabilitySlot = {
+  value: string;
+  label: string;
+  available: boolean;
+};
+
+type ConfirmedBooking = {
+  referenceCode: string;
+  date: string;
+  time: string;
+  technicianName: string;
+  serviceName: string;
+  removalLabel: string;
+  estimatedPrice: number;
+};
+
+const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"] as const;
+
+function toDateString(year: number, monthIndex: number, day: number): string {
+  const m = String(monthIndex + 1).padStart(2, "0");
+  const d = String(day).padStart(2, "0");
+  return `${year}-${m}-${d}`;
+}
+
+function formatReadableDate(dateStr: string): string {
+  const [y, m, d] = dateStr.split("-").map(Number);
+  const dt = new Date(Date.UTC(y, m - 1, d, 12, 0, 0));
+  return new Intl.DateTimeFormat("en-US", {
+    weekday: "long",
+    month: "short",
+    day: "numeric",
+    timeZone: "UTC",
+  }).format(dt);
+}
+
+export function CalendlyBooking() {
+  const searchParams = useSearchParams();
+  const initialTechParam = searchParams.get("tech");
+
+  const defaultTechId = useMemo(() => {
+    if (
+      initialTechParam &&
+      technicians.some((t) => t.id === initialTechParam)
+    ) {
+      return initialTechParam;
+    }
+    return technicians[0]?.id ?? "pat";
+  }, [initialTechParam]);
+
+  const todayStr = useMemo(() => getManilaTodayString(), []);
+  const [todayYear, todayMonth] = useMemo(() => {
+    const [y, m] = todayStr.split("-").map(Number);
+    return [y, m - 1];
+  }, [todayStr]);
+
+  const [viewYear, setViewYear] = useState(todayYear);
+  const [viewMonth, setViewMonth] = useState(todayMonth);
+  const [selectedDate, setSelectedDate] = useState(todayStr);
+  const [selectedTime, setSelectedTime] = useState<string | null>(null);
+  const [pendingTime, setPendingTime] = useState<string | null>(null);
+
+  const [technicianId, setTechnicianId] = useState(defaultTechId);
+  const [serviceId, setServiceId] = useState(services[0]?.id ?? "");
+  const [removalId, setRemovalId] = useState("none");
+
+  const [step, setStep] = useState<"calendar" | "details" | "confirmed">(
+    "calendar",
+  );
+
+  const [slots, setSlots] = useState<AvailabilitySlot[]>(() =>
+    DAILY_TIME_SLOTS.map((s) => ({
+      value: s.value,
+      label: s.label,
+      available: !isSlotInPastForToday(todayStr, s.value),
+    })),
+  );
+  const [loadingSlots, setLoadingSlots] = useState(false);
+  const [sheetsConfigured, setSheetsConfigured] = useState(true);
+
+  const [customerName, setCustomerName] = useState("");
+  const [instagramHandle, setInstagramHandle] = useState("");
+  const [phone, setPhone] = useState("");
+  const [email, setEmail] = useState("");
+  const [notes, setNotes] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [confirmed, setConfirmed] = useState<ConfirmedBooking | null>(null);
+
+  useEffect(() => {
+    setTechnicianId(defaultTechId);
+  }, [defaultTechId]);
+
+  useEffect(() => {
+    let cancelled = false;
+    setLoadingSlots(true);
+    setPendingTime(null);
+    setSelectedTime(null);
+
+    fetch(
+      `/api/availability?date=${encodeURIComponent(selectedDate)}&tech=${encodeURIComponent(technicianId)}`,
+    )
+      .then((res) => res.json())
+      .then(
+        (data: {
+          slots?: AvailabilitySlot[];
+          sheetsConfigured?: boolean;
+        }) => {
+          if (cancelled) return;
+          if (Array.isArray(data.slots)) {
+            setSlots(data.slots);
+          }
+          if (typeof data.sheetsConfigured === "boolean") {
+            setSheetsConfigured(data.sheetsConfigured);
+          }
+        },
+      )
+      .catch(() => {
+        if (cancelled) return;
+      })
+      .finally(() => {
+        if (!cancelled) setLoadingSlots(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [selectedDate, technicianId]);
+
+  const selectedTech =
+    technicians.find((t) => t.id === technicianId) ?? technicians[0];
+  const selectedService =
+    services.find((s) => s.id === serviceId) ?? services[0];
+  const selectedRemoval =
+    removalId === "none"
+      ? null
+      : (removalItems.find((r) => r.id === removalId) ?? null);
+
+  const estimatedPrice =
+    Math.max(
+      selectedTech.startingPrice,
+      selectedService.startingPrice ?? selectedTech.startingPrice,
+    ) + (selectedRemoval?.price ?? 0);
+
+  const monthLabel = new Intl.DateTimeFormat("en-US", {
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+  }).format(new Date(Date.UTC(viewYear, viewMonth, 1)));
+
+  const firstWeekday = new Date(Date.UTC(viewYear, viewMonth, 1)).getUTCDay();
+  const daysInMonth = new Date(
+    Date.UTC(viewYear, viewMonth + 1, 0),
+  ).getUTCDate();
+
+  const canGoPrevMonth =
+    viewYear > todayYear || (viewYear === todayYear && viewMonth > todayMonth);
+
+  const handlePrevMonth = () => {
+    if (!canGoPrevMonth) return;
+    if (viewMonth === 0) {
+      setViewYear((y) => y - 1);
+      setViewMonth(11);
+    } else {
+      setViewMonth((m) => m - 1);
+    }
+  };
+
+  const handleNextMonth = () => {
+    if (viewMonth === 11) {
+      setViewYear((y) => y + 1);
+      setViewMonth(0);
+    } else {
+      setViewMonth((m) => m + 1);
+    }
+  };
+
+  const handleConfirmSlot = (timeValue: string) => {
+    setSelectedTime(timeValue);
+    setErrorMessage(null);
+    setStep("details");
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!selectedTime) return;
+
+    setSubmitting(true);
+    setErrorMessage(null);
+
+    try {
+      const res = await fetch("/api/bookings", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          date: selectedDate,
+          time: selectedTime,
+          technicianId,
+          serviceId,
+          removalId,
+          customerName,
+          instagramHandle,
+          phone,
+          email,
+          notes,
+        }),
+      });
+
+      const data = (await res.json()) as ConfirmedBooking & { error?: string };
+      if (!res.ok) {
+        setErrorMessage(data.error ?? "Unable to complete booking.");
+        return;
+      }
+
+      setConfirmed(data);
+      setStep("confirmed");
+    } catch {
+      setErrorMessage("Network error while saving your booking.");
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const selectedTimeLabel =
+    DAILY_TIME_SLOTS.find((s) => s.value === selectedTime)?.label ??
+    selectedTime;
+
+  return (
+    <div className="grid grid-cols-1 overflow-hidden rounded-3xl border border-[#2b1b12]/12 bg-[#faf6f0] text-[#2b1b12] shadow-[0_24px_60px_rgba(30,27,24,0.22)] lg:grid-cols-12">
+      {/* Left Calendly Info & Service Sidebar */}
+      <aside className="flex flex-col justify-between gap-6 border-b border-[#2b1b12]/12 bg-[#efe5d8]/65 p-6 sm:p-8 lg:col-span-4 lg:border-r lg:border-b-0">
+        <div className="space-y-6">
+          <div className="flex items-center gap-3">
+            <Image
+              src="/curedbypat-logo.png"
+              alt="Cured by Pat logo"
+              width={48}
+              height={48}
+              className="h-12 w-12 rounded-full object-cover shadow-xs"
+            />
+            <div>
+              <p className="text-[11px] font-semibold tracking-[0.2em] text-[#6b5747] uppercase">
+                Appointment Booking
+              </p>
+              <h1 className="font-serif text-2xl font-medium text-[#2b1b12]">
+                {siteConfig.name}
+              </h1>
+            </div>
+          </div>
+
+          <div className="space-y-2 border-y border-[#2b1b12]/12 py-4 text-xs text-[#5c493a]">
+            {siteConfig.location ? (
+              <p className="flex items-start gap-2">
+                <MapPin
+                  className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#7a4e36]"
+                  aria-hidden="true"
+                />
+                <span>{siteConfig.location}</span>
+              </p>
+            ) : null}
+            <p className="flex items-center gap-2">
+              <Clock
+                className="h-3.5 w-3.5 shrink-0 text-[#7a4e36]"
+                aria-hidden="true"
+              />
+              <span>90 min appointment slot</span>
+            </p>
+            <p className="flex items-center gap-2">
+              <Globe
+                className="h-3.5 w-3.5 shrink-0 text-[#7a4e36]"
+                aria-hidden="true"
+              />
+              <span>Asia/Manila (GMT+8)</span>
+            </p>
+          </div>
+
+          {/* Selectors */}
+          <div className="space-y-4">
+            <div>
+              <label
+                htmlFor="booking-tech"
+                className="block text-[11px] font-semibold tracking-[0.16em] text-[#6b5747] uppercase"
+              >
+                Nailtech
+              </label>
+              <select
+                id="booking-tech"
+                value={technicianId}
+                disabled={step === "confirmed"}
+                onChange={(e) => setTechnicianId(e.target.value)}
+                className="mt-1.5 w-full rounded-xl border border-[#2b1b12]/15 bg-surface px-3.5 py-2.5 text-sm font-medium text-[#2b1b12] disabled:opacity-60"
+              >
+                {technicians.map((tech) => (
+                  <option key={tech.id} value={tech.id}>
+                    {tech.name} — Starts at {formatPeso(tech.startingPrice)}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div>
+              <label
+                htmlFor="booking-service"
+                className="block text-[11px] font-semibold tracking-[0.16em] text-[#6b5747] uppercase"
+              >
+                Service
+              </label>
+              <select
+                id="booking-service"
+                value={serviceId}
+                disabled={step === "confirmed"}
+                onChange={(e) => setServiceId(e.target.value)}
+                className="mt-1.5 w-full rounded-xl border border-[#2b1b12]/15 bg-surface px-3.5 py-2.5 text-sm font-medium text-[#2b1b12] disabled:opacity-60"
+              >
+                {services.map((service) => (
+                  <option key={service.id} value={service.id}>
+                    {service.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div>
+              <label
+                htmlFor="booking-removal"
+                className="block text-[11px] font-semibold tracking-[0.16em] text-[#6b5747] uppercase"
+              >
+                Removal Add-On
+              </label>
+              <select
+                id="booking-removal"
+                value={removalId}
+                disabled={step === "confirmed"}
+                onChange={(e) => setRemovalId(e.target.value)}
+                className="mt-1.5 w-full rounded-xl border border-[#2b1b12]/15 bg-surface px-3.5 py-2.5 text-sm font-medium text-[#2b1b12] disabled:opacity-60"
+              >
+                <option value="none">No removal needed</option>
+                {removalItems.map((item) => (
+                  <option key={item.id} value={item.id}>
+                    {item.label} (+{formatPeso(item.price)})
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+        </div>
+
+        {/* Live estimate */}
+        <div className="rounded-2xl border border-[#2b1b12]/10 bg-[#faf6f0] p-4">
+          <div className="flex items-baseline justify-between gap-2">
+            <span className="text-xs font-medium text-[#5c493a]">
+              Estimated starting rate
+            </span>
+            <span className="font-serif text-2xl font-semibold text-[#2b1b12]">
+              {formatPeso(estimatedPrice)}
+            </span>
+          </div>
+          <p className="mt-1 text-[11px] leading-snug text-[#6b5747]">
+            Final price depends on nail length, design complexity, and add-ons.
+          </p>
+        </div>
+      </aside>
+
+      {/* Right Calendly Interactive Area */}
+      <div className="p-6 sm:p-8 lg:col-span-8">
+        {!sheetsConfigured ? (
+          <div className="mb-6 rounded-xl border border-[#7a4e36]/30 bg-[#efe5d8] px-4 py-3 text-xs text-[#4a3628]">
+            Google Sheets environment variables are not connected yet. Dates and
+            slots preview normally; configure{" "}
+            <code className="font-mono">GOOGLE_SHEET_ID</code>,{" "}
+            <code className="font-mono">GOOGLE_SERVICE_ACCOUNT_EMAIL</code>, and{" "}
+            <code className="font-mono">GOOGLE_PRIVATE_KEY</code> to save
+            bookings.
+          </div>
+        ) : null}
+
+        {step === "calendar" ? (
+          <div>
+            <h2 className="font-serif text-2xl font-medium text-[#2b1b12] sm:text-3xl">
+              Select a Date &amp; Time
+            </h2>
+
+            <div className="mt-6 grid grid-cols-1 gap-8 md:grid-cols-12">
+              {/* Calendar Grid */}
+              <div className="md:col-span-7">
+                <div className="flex items-center justify-between">
+                  <p className="font-serif text-lg font-medium text-[#2b1b12]">
+                    {monthLabel}
+                  </p>
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={handlePrevMonth}
+                      disabled={!canGoPrevMonth}
+                      aria-label="Previous month"
+                      className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-full border border-[#2b1b12]/15 bg-surface text-[#2b1b12] transition-colors hover:bg-[#efe5d8] disabled:opacity-35"
+                    >
+                      <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleNextMonth}
+                      aria-label="Next month"
+                      className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-full border border-[#2b1b12]/15 bg-surface text-[#2b1b12] transition-colors hover:bg-[#efe5d8]"
+                    >
+                      <ChevronRight className="h-4 w-4" aria-hidden="true" />
+                    </button>
+                  </div>
+                </div>
+
+                <div className="mt-4 grid grid-cols-7 gap-1 text-center">
+                  {WEEKDAYS.map((day) => (
+                    <span
+                      key={day}
+                      className="py-1.5 text-[11px] font-semibold tracking-wider text-[#6b5747] uppercase"
+                    >
+                      {day}
+                    </span>
+                  ))}
+
+                  {Array.from({ length: firstWeekday }).map((_, i) => (
+                    <span key={`empty-${i}`} aria-hidden="true" />
+                  ))}
+
+                  {Array.from({ length: daysInMonth }).map((_, idx) => {
+                    const dayNum = idx + 1;
+                    const dateStr = toDateString(viewYear, viewMonth, dayNum);
+                    const isPast = dateStr < todayStr;
+                    const isSelected = dateStr === selectedDate;
+                    const isToday = dateStr === todayStr;
+
+                    return (
+                      <button
+                        key={dateStr}
+                        type="button"
+                        disabled={isPast}
+                        onClick={() => setSelectedDate(dateStr)}
+                        aria-pressed={isSelected}
+                        className={`relative mx-auto flex h-10 w-10 items-center justify-center rounded-full text-sm font-medium transition-colors ${
+                          isSelected
+                            ? "bg-[#3a271c] font-semibold text-[#faf7f4]"
+                            : isPast
+                              ? "cursor-not-allowed text-[#6b5747]/35"
+                              : "text-[#2b1b12] hover:bg-[#efe5d8]"
+                        }`}
+                      >
+                        {dayNum}
+                        {isToday && !isSelected ? (
+                          <span
+                            aria-hidden="true"
+                            className="absolute bottom-1 h-1 w-1 rounded-full bg-[#7a4e36]"
+                          />
+                        ) : null}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Time Slots Column */}
+              <div className="md:col-span-5">
+                <p className="text-sm font-semibold text-[#2b1b12]">
+                  {formatReadableDate(selectedDate)}
+                </p>
+
+                <div className="mt-4 space-y-2.5">
+                  {loadingSlots ? (
+                    <p className="py-6 text-sm text-[#6b5747]">
+                      Checking available slots…
+                    </p>
+                  ) : (
+                    slots.map((slot) => {
+                      const isPending = pendingTime === slot.value;
+                      return (
+                        <div key={slot.value} className="flex gap-2">
+                          <button
+                            type="button"
+                            disabled={!slot.available}
+                            onClick={() => setPendingTime(slot.value)}
+                            className={`min-h-[44px] flex-1 rounded-xl border px-4 text-sm font-semibold transition-all ${
+                              !slot.available
+                                ? "cursor-not-allowed border-[#2b1b12]/10 bg-surface/40 text-[#6b5747]/40 line-through"
+                                : isPending
+                                  ? "border-[#3a271c] bg-[#3a271c]/10 text-[#2b1b12]"
+                                  : "border-[#2b1b12]/20 bg-surface text-[#2b1b12] hover:border-[#3a271c]"
+                            }`}
+                          >
+                            {slot.label}
+                          </button>
+
+                          {isPending ? (
+                            <button
+                              type="button"
+                              onClick={() => handleConfirmSlot(slot.value)}
+                              className="inline-flex min-h-[44px] items-center justify-center rounded-xl bg-[#3a271c] px-4 text-sm font-semibold text-[#faf7f4] transition-colors hover:bg-[#4b3426]"
+                            >
+                              Next
+                            </button>
+                          ) : null}
+                        </div>
+                      );
+                    })
+                  )}
+                </div>
+              </div>
+            </div>
+          </div>
+        ) : null}
+
+        {step === "details" ? (
+          <form onSubmit={handleSubmit} className="space-y-6">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <button
+                type="button"
+                onClick={() => setStep("calendar")}
+                className="inline-flex min-h-[40px] items-center gap-1.5 text-sm font-medium text-[#5c493a] transition-colors hover:text-[#2b1b12]"
+              >
+                <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+                <span>Change date &amp; time</span>
+              </button>
+
+              <span className="inline-flex items-center gap-2 rounded-full border border-[#2b1b12]/15 bg-[#efe5d8] px-3.5 py-1 text-xs font-medium text-[#2b1b12]">
+                <CalendarDays className="h-3.5 w-3.5 text-[#7a4e36]" />
+                {formatReadableDate(selectedDate)} at {selectedTimeLabel}
+              </span>
+            </div>
+
+            <h2 className="font-serif text-2xl font-medium text-[#2b1b12] sm:text-3xl">
+              Enter Your Details
+            </h2>
+
+            {errorMessage ? (
+              <div
+                role="alert"
+                className="rounded-xl border border-red-800/25 bg-red-50 px-4 py-3 text-sm text-red-900"
+              >
+                {errorMessage}
+              </div>
+            ) : null}
+
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div>
+                <label
+                  htmlFor="customer-name"
+                  className="block text-xs font-semibold tracking-wide text-[#4a3628]"
+                >
+                  Full Name *
+                </label>
+                <input
+                  id="customer-name"
+                  type="text"
+                  required
+                  value={customerName}
+                  onChange={(e) => setCustomerName(e.target.value)}
+                  placeholder="Jane Dela Cruz"
+                  className="mt-1.5 w-full rounded-xl border border-[#2b1b12]/15 bg-surface px-3.5 py-2.5 text-sm text-[#2b1b12]"
+                />
+              </div>
+
+              <div>
+                <label
+                  htmlFor="customer-phone"
+                  className="block text-xs font-semibold tracking-wide text-[#4a3628]"
+                >
+                  Mobile Number *
+                </label>
+                <input
+                  id="customer-phone"
+                  type="tel"
+                  required
+                  value={phone}
+                  onChange={(e) => setPhone(e.target.value)}
+                  placeholder="0917 000 0000"
+                  className="mt-1.5 w-full rounded-xl border border-[#2b1b12]/15 bg-surface px-3.5 py-2.5 text-sm text-[#2b1b12]"
+                />
+              </div>
+
+              <div>
+                <label
+                  htmlFor="customer-ig"
+                  className="block text-xs font-semibold tracking-wide text-[#4a3628]"
+                >
+                  Instagram Handle
+                </label>
+                <input
+                  id="customer-ig"
+                  type="text"
+                  value={instagramHandle}
+                  onChange={(e) => setInstagramHandle(e.target.value)}
+                  placeholder="@yourhandle"
+                  className="mt-1.5 w-full rounded-xl border border-[#2b1b12]/15 bg-surface px-3.5 py-2.5 text-sm text-[#2b1b12]"
+                />
+              </div>
+
+              <div>
+                <label
+                  htmlFor="customer-email"
+                  className="block text-xs font-semibold tracking-wide text-[#4a3628]"
+                >
+                  Email Address
+                </label>
+                <input
+                  id="customer-email"
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="you@example.com"
+                  className="mt-1.5 w-full rounded-xl border border-[#2b1b12]/15 bg-surface px-3.5 py-2.5 text-sm text-[#2b1b12]"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label
+                htmlFor="customer-notes"
+                className="block text-xs font-semibold tracking-wide text-[#4a3628]"
+              >
+                Nail Inspiration / Notes (optional)
+              </label>
+              <textarea
+                id="customer-notes"
+                rows={3}
+                value={notes}
+                onChange={(e) => setNotes(e.target.value)}
+                placeholder="Preferred shape, length, or link to your nail inspo photo..."
+                className="mt-1.5 w-full rounded-xl border border-[#2b1b12]/15 bg-surface px-3.5 py-2.5 text-sm text-[#2b1b12]"
+              />
+            </div>
+
+            <button
+              type="submit"
+              disabled={submitting}
+              className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full bg-[#3a271c] px-7 py-3 text-sm font-semibold text-[#faf7f4] transition-colors hover:bg-[#4b3426] disabled:opacity-60"
+            >
+              <span>
+                {submitting ? "Saving Appointment…" : "Confirm Booking"}
+              </span>
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </button>
+          </form>
+        ) : null}
+
+        {step === "confirmed" && confirmed ? (
+          <div className="space-y-6 py-4">
+            <div className="inline-flex h-12 w-12 items-center justify-center rounded-full bg-[#efe5d8] text-[#7a4e36]">
+              <CheckCircle2 className="h-6 w-6" aria-hidden="true" />
+            </div>
+
+            <div className="space-y-2">
+              <p className="text-xs font-semibold tracking-[0.2em] text-[#7a4e36] uppercase">
+                Reference: {confirmed.referenceCode}
+              </p>
+              <h2 className="font-serif text-3xl font-medium text-[#2b1b12]">
+                Booking Request Received
+              </h2>
+              <p className="text-sm text-[#5c493a]">
+                Your slot has been logged in our schedule. We will confirm your
+                final quote via Instagram DM or SMS before your appointment.
+              </p>
+            </div>
+
+            <dl className="divide-y divide-[#2b1b12]/10 rounded-2xl border border-[#2b1b12]/12 bg-surface px-5 py-2 text-sm">
+              <div className="flex justify-between gap-4 py-3">
+                <dt className="text-[#6b5747]">Date &amp; Time</dt>
+                <dd className="font-medium text-[#2b1b12]">
+                  {formatReadableDate(confirmed.date)} • {selectedTimeLabel}
+                </dd>
+              </div>
+              <div className="flex justify-between gap-4 py-3">
+                <dt className="text-[#6b5747]">Nailtech</dt>
+                <dd className="font-medium text-[#2b1b12]">
+                  {confirmed.technicianName}
+                </dd>
+              </div>
+              <div className="flex justify-between gap-4 py-3">
+                <dt className="text-[#6b5747]">Service</dt>
+                <dd className="font-medium text-[#2b1b12]">
+                  {confirmed.serviceName}
+                </dd>
+              </div>
+              <div className="flex justify-between gap-4 py-3">
+                <dt className="text-[#6b5747]">Removal</dt>
+                <dd className="font-medium text-[#2b1b12]">
+                  {confirmed.removalLabel}
+                </dd>
+              </div>
+              <div className="flex justify-between gap-4 py-3">
+                <dt className="text-[#6b5747]">Estimated starting rate</dt>
+                <dd className="font-serif text-lg font-semibold text-[#2b1b12]">
+                  {formatPeso(confirmed.estimatedPrice)}
+                </dd>
+              </div>
+            </dl>
+
+            <div className="flex flex-wrap gap-3">
+              <Link
+                href="/"
+                className="inline-flex min-h-[44px] items-center justify-center rounded-full bg-[#3a271c] px-6 py-2.5 text-sm font-semibold text-[#faf7f4] transition-colors hover:bg-[#4b3426]"
+              >
+                Back to home
+              </Link>
+              <button
+                type="button"
+                onClick={() => {
+                  setConfirmed(null);
+                  setPendingTime(null);
+                  setSelectedTime(null);
+                  setStep("calendar");
+                }}
+                className="inline-flex min-h-[44px] items-center justify-center rounded-full border border-[#2b1b12]/20 bg-surface px-6 py-2.5 text-sm font-semibold text-[#2b1b12] transition-colors hover:bg-[#efe5d8]"
+              >
+                Book another appointment
+              </button>
+            </div>
+          </div>
+        ) : null}
+      </div>
+    </div>
+  );
+}
