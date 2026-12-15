@@ -52,6 +52,7 @@ export function BookingButton({
     return (
       <Link
         href={href}
+        prefetch
         onClick={() => trackBookClick(location)}
         className={classes}
       >
