@@ -28,8 +28,8 @@ export function Technicians() {
           </h2>
 
           <p className="font-serif text-base leading-relaxed text-[#5c493a] italic sm:text-lg">
-            Base prices are starting rates for a plain set. Choose a nailtech
-            based on your preferred service and style.
+            Each nailtech has their own specialty and pricing. Choose the artist
+            whose style and expertise best suit your preferences.
           </p>
         </div>
 
