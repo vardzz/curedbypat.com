@@ -287,30 +287,30 @@ export function BookingConfirmationModal({
           </div>
 
           {/* Sticky modal footer */}
-          <div className="bg-surface flex flex-wrap items-center justify-between gap-3 border-t border-[#2b1b12]/10 px-5 py-3.5 sm:px-7">
+          <div className="bg-surface flex flex-nowrap items-center justify-between gap-2 border-t border-[#2b1b12]/10 px-4 py-3 sm:px-7 sm:py-3.5">
             <button
               type="button"
               disabled={downloading}
               onClick={handleDownload}
               aria-label="Download booking confirmation"
               title="Download booking confirmation"
-              className="inline-flex min-h-[42px] min-w-[42px] items-center justify-center rounded-full border border-[#400000]/25 bg-[#faf6f0] text-[#400000] transition-colors hover:bg-[#efe5d8] disabled:opacity-60"
+              className="inline-flex min-h-[42px] min-w-[42px] shrink-0 items-center justify-center rounded-full border border-[#400000]/25 bg-[#faf6f0] text-[#400000] transition-colors hover:bg-[#efe5d8] disabled:opacity-60"
             >
               <Download className="h-4 w-4" aria-hidden="true" />
             </button>
 
-            <div className="flex flex-wrap items-center gap-2.5">
+            <div className="flex flex-nowrap items-center gap-2">
               <button
                 type="button"
                 onClick={onBookAnother}
-                className="inline-flex min-h-[42px] items-center justify-center rounded-full border border-[#2b1b12]/20 bg-[#faf6f0] px-4 py-2 text-xs font-semibold text-[#2b1b12] transition-colors hover:bg-[#efe5d8]"
+                className="inline-flex min-h-[42px] items-center justify-center rounded-full border border-[#2b1b12]/20 bg-[#faf6f0] px-3 py-2 text-xs font-semibold whitespace-nowrap text-[#2b1b12] transition-colors hover:bg-[#efe5d8] sm:px-4"
               >
                 Book another slot
               </button>
               <Link
                 href="/"
                 onClick={onClose}
-                className="inline-flex min-h-[42px] items-center justify-center rounded-full bg-[#3a271c] px-5 py-2 text-xs font-semibold text-[#faf7f4] transition-colors hover:bg-[#4b3426]"
+                className="inline-flex min-h-[42px] items-center justify-center rounded-full bg-[#3a271c] px-4 py-2 text-xs font-semibold whitespace-nowrap text-[#faf7f4] transition-colors hover:bg-[#4b3426] sm:px-5"
               >
                 Done
               </Link>
