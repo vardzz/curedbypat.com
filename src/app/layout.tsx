@@ -77,6 +77,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
+      data-scroll-behavior="smooth"
       className={`${alexBrush.variable} ${homemadeApple.variable} ${anybody.variable} ${cormorantGaramond.variable} ${dmSans.variable} h-full antialiased`}
     >
       <body
