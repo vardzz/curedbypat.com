@@ -720,6 +720,32 @@ export function CalendlyBooking() {
               </div>
             </dl>
 
+            <div className="space-y-3 rounded-2xl border border-[#2b1b12]/12 bg-[#efe5d8]/65 p-5 text-xs leading-relaxed text-[#4a3628]">
+              <p className="font-semibold tracking-[0.14em] text-[#2b1b12] uppercase">
+                Studio &amp; Arrival Reminders
+              </p>
+              <ul className="space-y-1.5">
+                <li>
+                  <strong>Address:</strong> {siteConfig.location}
+                </li>
+                <li>
+                  <strong>Pins:</strong> “Krabby’s Place.” (Angkas / Google Maps
+                  / Joyride) · “Blk 36 Lot 5, Jubilation Enclave North” (Grab)
+                </li>
+                <li>
+                  <strong>Gate &amp; Arrival:</strong> Bring a valid ID for
+                  Jubilation Enclave security and arrive 10 minutes early (10
+                  min late: ₱350 · 15 min late: ₱400 · 20 min late:
+                  auto-cancel).
+                </li>
+                <li>
+                  <strong>Studio Policy:</strong> Softgel &amp; BIAB only. Come
+                  alone (no companions, children, or pets) with clean, dry
+                  hands.
+                </li>
+              </ul>
+            </div>
+
             <div className="flex flex-wrap gap-3">
               <Link
                 href="/"
