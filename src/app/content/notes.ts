@@ -1,10 +1,10 @@
 export const pricingNotes: string[] = [
-  "All prices listed are starting rates for a plain set.",
-  "Final price depends on nail length, design complexity, and add-ons.",
-  "Custom designs are individually quoted from an inspiration photo.",
-  "Removal is charged separately from your new set.",
-  "Please confirm your final service and price before the appointment.",
+  "All prices displayed are starting rates for plain sets.",
+  "Custom designs and nail inspirations are quoted separately.",
+  "Final pricing may vary depending on nail length, design complexity, and additional services.",
+  "Please send your preferred nail inspiration when inquiring to receive an accurate quotation.",
+  "Kindly confirm your final service and pricing before your appointment.",
 ];
 
 export const removalNotice =
-  "Removal must be declared in advance so enough time is allotted for your appointment.";
+  "Please inform us in advance if you have an existing set that needs removal so we can allocate enough time for your appointment. This also helps us prepare the appropriate removal process for your existing nails.";
