@@ -102,8 +102,11 @@ export function CalendlyBooking() {
       available: !isSlotInPastForToday(todayStr, s.value),
     })),
   );
-  const [loadingSlots, setLoadingSlots] = useState(false);
+  const [fetchedKey, setFetchedKey] = useState<string>("");
   const [sheetsConfigured, setSheetsConfigured] = useState(true);
+
+  const activeQueryKey = `${selectedDate}:${technicianId}`;
+  const loadingSlots = fetchedKey !== activeQueryKey;
 
   const [customerName, setCustomerName] = useState("");
   const [instagramHandle, setInstagramHandle] = useState("");
@@ -115,24 +118,14 @@ export function CalendlyBooking() {
   const [confirmed, setConfirmed] = useState<ConfirmedBooking | null>(null);
 
   useEffect(() => {
-    setTechnicianId(defaultTechId);
-  }, [defaultTechId]);
-
-  useEffect(() => {
     let cancelled = false;
-    setLoadingSlots(true);
-    setPendingTime(null);
-    setSelectedTime(null);
 
     fetch(
       `/api/availability?date=${encodeURIComponent(selectedDate)}&tech=${encodeURIComponent(technicianId)}`,
     )
       .then((res) => res.json())
       .then(
-        (data: {
-          slots?: AvailabilitySlot[];
-          sheetsConfigured?: boolean;
-        }) => {
+        (data: { slots?: AvailabilitySlot[]; sheetsConfigured?: boolean }) => {
           if (cancelled) return;
           if (Array.isArray(data.slots)) {
             setSlots(data.slots);
@@ -146,13 +139,13 @@ export function CalendlyBooking() {
         if (cancelled) return;
       })
       .finally(() => {
-        if (!cancelled) setLoadingSlots(false);
+        if (!cancelled) setFetchedKey(activeQueryKey);
       });
 
     return () => {
       cancelled = true;
     };
-  }, [selectedDate, technicianId]);
+  }, [activeQueryKey, selectedDate, technicianId]);
 
   const selectedTech =
     technicians.find((t) => t.id === technicianId) ?? technicians[0];
@@ -314,8 +307,12 @@ export function CalendlyBooking() {
                 id="booking-tech"
                 value={technicianId}
                 disabled={step === "confirmed"}
-                onChange={(e) => setTechnicianId(e.target.value)}
-                className="mt-1.5 w-full rounded-xl border border-[#2b1b12]/15 bg-surface px-3.5 py-2.5 text-sm font-medium text-[#2b1b12] disabled:opacity-60"
+                onChange={(e) => {
+                  setTechnicianId(e.target.value);
+                  setPendingTime(null);
+                  setSelectedTime(null);
+                }}
+                className="bg-surface mt-1.5 w-full rounded-xl border border-[#2b1b12]/15 px-3.5 py-2.5 text-sm font-medium text-[#2b1b12] disabled:opacity-60"
               >
                 {technicians.map((tech) => (
                   <option key={tech.id} value={tech.id}>
@@ -337,7 +334,7 @@ export function CalendlyBooking() {
                 value={serviceId}
                 disabled={step === "confirmed"}
                 onChange={(e) => setServiceId(e.target.value)}
-                className="mt-1.5 w-full rounded-xl border border-[#2b1b12]/15 bg-surface px-3.5 py-2.5 text-sm font-medium text-[#2b1b12] disabled:opacity-60"
+                className="bg-surface mt-1.5 w-full rounded-xl border border-[#2b1b12]/15 px-3.5 py-2.5 text-sm font-medium text-[#2b1b12] disabled:opacity-60"
               >
                 {services.map((service) => (
                   <option key={service.id} value={service.id}>
@@ -359,7 +356,7 @@ export function CalendlyBooking() {
                 value={removalId}
                 disabled={step === "confirmed"}
                 onChange={(e) => setRemovalId(e.target.value)}
-                className="mt-1.5 w-full rounded-xl border border-[#2b1b12]/15 bg-surface px-3.5 py-2.5 text-sm font-medium text-[#2b1b12] disabled:opacity-60"
+                className="bg-surface mt-1.5 w-full rounded-xl border border-[#2b1b12]/15 px-3.5 py-2.5 text-sm font-medium text-[#2b1b12] disabled:opacity-60"
               >
                 <option value="none">No removal needed</option>
                 {removalItems.map((item) => (
@@ -420,7 +417,7 @@ export function CalendlyBooking() {
                       onClick={handlePrevMonth}
                       disabled={!canGoPrevMonth}
                       aria-label="Previous month"
-                      className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-full border border-[#2b1b12]/15 bg-surface text-[#2b1b12] transition-colors hover:bg-[#efe5d8] disabled:opacity-35"
+                      className="bg-surface inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-full border border-[#2b1b12]/15 text-[#2b1b12] transition-colors hover:bg-[#efe5d8] disabled:opacity-35"
                     >
                       <ChevronLeft className="h-4 w-4" aria-hidden="true" />
                     </button>
@@ -428,7 +425,7 @@ export function CalendlyBooking() {
                       type="button"
                       onClick={handleNextMonth}
                       aria-label="Next month"
-                      className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-full border border-[#2b1b12]/15 bg-surface text-[#2b1b12] transition-colors hover:bg-[#efe5d8]"
+                      className="bg-surface inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-full border border-[#2b1b12]/15 text-[#2b1b12] transition-colors hover:bg-[#efe5d8]"
                     >
                       <ChevronRight className="h-4 w-4" aria-hidden="true" />
                     </button>
@@ -461,7 +458,11 @@ export function CalendlyBooking() {
                         key={dateStr}
                         type="button"
                         disabled={isPast}
-                        onClick={() => setSelectedDate(dateStr)}
+                        onClick={() => {
+                          setSelectedDate(dateStr);
+                          setPendingTime(null);
+                          setSelectedTime(null);
+                        }}
                         aria-pressed={isSelected}
                         className={`relative mx-auto flex h-10 w-10 items-center justify-center rounded-full text-sm font-medium transition-colors ${
                           isSelected
@@ -506,10 +507,10 @@ export function CalendlyBooking() {
                             onClick={() => setPendingTime(slot.value)}
                             className={`min-h-[44px] flex-1 rounded-xl border px-4 text-sm font-semibold transition-all ${
                               !slot.available
-                                ? "cursor-not-allowed border-[#2b1b12]/10 bg-surface/40 text-[#6b5747]/40 line-through"
+                                ? "bg-surface/40 cursor-not-allowed border-[#2b1b12]/10 text-[#6b5747]/40 line-through"
                                 : isPending
                                   ? "border-[#3a271c] bg-[#3a271c]/10 text-[#2b1b12]"
-                                  : "border-[#2b1b12]/20 bg-surface text-[#2b1b12] hover:border-[#3a271c]"
+                                  : "bg-surface border-[#2b1b12]/20 text-[#2b1b12] hover:border-[#3a271c]"
                             }`}
                           >
                             {slot.label}
@@ -580,7 +581,7 @@ export function CalendlyBooking() {
                   value={customerName}
                   onChange={(e) => setCustomerName(e.target.value)}
                   placeholder="Jane Dela Cruz"
-                  className="mt-1.5 w-full rounded-xl border border-[#2b1b12]/15 bg-surface px-3.5 py-2.5 text-sm text-[#2b1b12]"
+                  className="bg-surface mt-1.5 w-full rounded-xl border border-[#2b1b12]/15 px-3.5 py-2.5 text-sm text-[#2b1b12]"
                 />
               </div>
 
@@ -598,7 +599,7 @@ export function CalendlyBooking() {
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
                   placeholder="0917 000 0000"
-                  className="mt-1.5 w-full rounded-xl border border-[#2b1b12]/15 bg-surface px-3.5 py-2.5 text-sm text-[#2b1b12]"
+                  className="bg-surface mt-1.5 w-full rounded-xl border border-[#2b1b12]/15 px-3.5 py-2.5 text-sm text-[#2b1b12]"
                 />
               </div>
 
@@ -615,7 +616,7 @@ export function CalendlyBooking() {
                   value={instagramHandle}
                   onChange={(e) => setInstagramHandle(e.target.value)}
                   placeholder="@yourhandle"
-                  className="mt-1.5 w-full rounded-xl border border-[#2b1b12]/15 bg-surface px-3.5 py-2.5 text-sm text-[#2b1b12]"
+                  className="bg-surface mt-1.5 w-full rounded-xl border border-[#2b1b12]/15 px-3.5 py-2.5 text-sm text-[#2b1b12]"
                 />
               </div>
 
@@ -632,7 +633,7 @@ export function CalendlyBooking() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="you@example.com"
-                  className="mt-1.5 w-full rounded-xl border border-[#2b1b12]/15 bg-surface px-3.5 py-2.5 text-sm text-[#2b1b12]"
+                  className="bg-surface mt-1.5 w-full rounded-xl border border-[#2b1b12]/15 px-3.5 py-2.5 text-sm text-[#2b1b12]"
                 />
               </div>
             </div>
@@ -650,7 +651,7 @@ export function CalendlyBooking() {
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
                 placeholder="Preferred shape, length, or link to your nail inspo photo..."
-                className="mt-1.5 w-full rounded-xl border border-[#2b1b12]/15 bg-surface px-3.5 py-2.5 text-sm text-[#2b1b12]"
+                className="bg-surface mt-1.5 w-full rounded-xl border border-[#2b1b12]/15 px-3.5 py-2.5 text-sm text-[#2b1b12]"
               />
             </div>
 
@@ -686,7 +687,7 @@ export function CalendlyBooking() {
               </p>
             </div>
 
-            <dl className="divide-y divide-[#2b1b12]/10 rounded-2xl border border-[#2b1b12]/12 bg-surface px-5 py-2 text-sm">
+            <dl className="bg-surface divide-y divide-[#2b1b12]/10 rounded-2xl border border-[#2b1b12]/12 px-5 py-2 text-sm">
               <div className="flex justify-between gap-4 py-3">
                 <dt className="text-[#6b5747]">Date &amp; Time</dt>
                 <dd className="font-medium text-[#2b1b12]">
@@ -734,7 +735,7 @@ export function CalendlyBooking() {
                   setSelectedTime(null);
                   setStep("calendar");
                 }}
-                className="inline-flex min-h-[44px] items-center justify-center rounded-full border border-[#2b1b12]/20 bg-surface px-6 py-2.5 text-sm font-semibold text-[#2b1b12] transition-colors hover:bg-[#efe5d8]"
+                className="bg-surface inline-flex min-h-[44px] items-center justify-center rounded-full border border-[#2b1b12]/20 px-6 py-2.5 text-sm font-semibold text-[#2b1b12] transition-colors hover:bg-[#efe5d8]"
               >
                 Book another appointment
               </button>
