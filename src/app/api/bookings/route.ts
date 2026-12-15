@@ -7,6 +7,7 @@ import {
   DAILY_TIME_SLOTS,
   isSlotInPastForToday,
 } from "@/app/lib/booking-slots";
+import { validateBookingDetails } from "@/app/lib/booking-validation";
 import {
   appendBookingToSheet,
   getBookedSlotsForDate,
@@ -96,9 +97,21 @@ export async function POST(request: Request) {
       ? null
       : (removalItems.find((r) => r.id === removalId) ?? null);
 
-  if (!customerName || !phone) {
+  const validation = validateBookingDetails({
+    customerName,
+    phone,
+    instagramHandle,
+    email,
+    notes,
+  });
+
+  if (!validation.valid) {
     return NextResponse.json(
-      { error: "Please provide your full name and mobile number." },
+      {
+        error:
+          validation.firstError ??
+          "Please provide valid booking details before submitting.",
+      },
       { status: 400 },
     );
   }
