@@ -292,10 +292,11 @@ export function BookingConfirmationModal({
               type="button"
               disabled={downloading}
               onClick={handleDownload}
-              className="inline-flex min-h-[42px] items-center justify-center gap-2 rounded-full border border-[#400000]/25 bg-[#faf6f0] px-4 py-2 text-xs font-semibold text-[#400000] transition-colors hover:bg-[#efe5d8] disabled:opacity-60"
+              aria-label="Download booking confirmation"
+              title="Download booking confirmation"
+              className="inline-flex min-h-[42px] min-w-[42px] items-center justify-center rounded-full border border-[#400000]/25 bg-[#faf6f0] text-[#400000] transition-colors hover:bg-[#efe5d8] disabled:opacity-60"
             >
-              <Download className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>{downloading ? "Preparing…" : "Download Copy"}</span>
+              <Download className="h-4 w-4" aria-hidden="true" />
             </button>
 
             <div className="flex flex-wrap items-center gap-2.5">
@@ -311,7 +312,7 @@ export function BookingConfirmationModal({
                 onClick={onClose}
                 className="inline-flex min-h-[42px] items-center justify-center rounded-full bg-[#3a271c] px-5 py-2 text-xs font-semibold text-[#faf7f4] transition-colors hover:bg-[#4b3426]"
               >
-                Done — Back to Studio
+                Done
               </Link>
             </div>
           </div>
