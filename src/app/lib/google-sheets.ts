@@ -159,7 +159,38 @@ export async function appendBookingToSheet(
   }
 
   const token = await getAccessToken(config.clientEmail, config.privateKey);
-  const url = `https://sheets.googleapis.com/v4/spreadsheets/${config.sheetId}/values/${encodeURIComponent(SHEET_RANGE)}:append?valueInputOption=USER_ENTERED&insertDataOption=INSERT_ROWS`;
+
+  // Find the first empty row in Bookings!A:A (starting at row 2) so pre-formatted
+  // Google Sheets Table dropdown rows are filled from the top instead of row 101+.
+  const colARes = await fetch(
+    `https://sheets.googleapis.com/v4/spreadsheets/${config.sheetId}/values/${encodeURIComponent("Bookings!A:A")}`,
+    {
+      headers: { Authorization: `Bearer ${token}` },
+      cache: "no-store",
+    },
+  );
+
+  if (!colARes.ok) {
+    const text = await colARes.text();
+    throw new Error(`Google Sheets row lookup failed (${colARes.status}): ${text}`);
+  }
+
+  const colAData = (await colARes.json()) as { values?: string[][] };
+  const colARows = colAData.values ?? [];
+
+  let targetRow = colARows.length + 1;
+  for (let i = 1; i < colARows.length; i++) {
+    if (!colARows[i]?.[0]?.trim()) {
+      targetRow = i + 1;
+      break;
+    }
+  }
+  if (targetRow < 2) {
+    targetRow = 2;
+  }
+
+  const targetRange = `Bookings!A${targetRow}:Q${targetRow}`;
+  const url = `https://sheets.googleapis.com/v4/spreadsheets/${config.sheetId}/values/${encodeURIComponent(targetRange)}?valueInputOption=USER_ENTERED`;
 
   const values = [
     [
@@ -184,12 +215,12 @@ export async function appendBookingToSheet(
   ];
 
   const res = await fetch(url, {
-    method: "POST",
+    method: "PUT",
     headers: {
       Authorization: `Bearer ${token}`,
       "Content-Type": "application/json",
     },
-    body: JSON.stringify({ values }),
+    body: JSON.stringify({ range: targetRange, values }),
     cache: "no-store",
   });
 
