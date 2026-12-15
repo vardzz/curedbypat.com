@@ -15,6 +15,10 @@ import {
   Globe,
   MapPin,
 } from "lucide-react";
+import {
+  CustomSelect,
+  type SelectOption,
+} from "@/app/components/ui/CustomSelect";
 import { removalItems } from "@/app/content/removal";
 import { services } from "@/app/content/services";
 import { siteConfig } from "@/app/content/site";
@@ -245,10 +249,34 @@ export function CalendlyBooking() {
     DAILY_TIME_SLOTS.find((s) => s.value === selectedTime)?.label ??
     selectedTime;
 
+  const techOptions: SelectOption[] = technicians.map((tech) => ({
+    value: tech.id,
+    label: tech.name,
+    hint: `Starts at ${formatPeso(tech.startingPrice)}`,
+  }));
+
+  const serviceOptions: SelectOption[] = services.map((service) => ({
+    value: service.id,
+    label: service.name,
+    hint:
+      service.startingPrice !== undefined
+        ? formatPeso(service.startingPrice)
+        : "Quoted",
+  }));
+
+  const removalOptions: SelectOption[] = [
+    { value: "none", label: "No removal needed" },
+    ...removalItems.map((item) => ({
+      value: item.id,
+      label: item.label,
+      hint: `+${formatPeso(item.price)}`,
+    })),
+  ];
+
   return (
-    <div className="grid grid-cols-1 overflow-hidden rounded-3xl border border-[#2b1b12]/12 bg-[#faf6f0] text-[#2b1b12] shadow-[0_24px_60px_rgba(30,27,24,0.22)] lg:grid-cols-12">
+    <div className="grid grid-cols-1 rounded-3xl border border-[#2b1b12]/12 bg-[#faf6f0] text-[#2b1b12] shadow-[0_24px_60px_rgba(30,27,24,0.22)] lg:grid-cols-12">
       {/* Left Calendly Info & Service Sidebar */}
-      <aside className="flex flex-col justify-between gap-6 border-b border-[#2b1b12]/12 bg-[#efe5d8]/65 p-6 sm:p-8 lg:col-span-4 lg:border-r lg:border-b-0">
+      <aside className="flex flex-col justify-between gap-6 rounded-t-3xl border-b border-[#2b1b12]/12 bg-[#efe5d8]/65 p-6 sm:p-8 lg:col-span-4 lg:rounded-l-3xl lg:rounded-tr-none lg:border-r lg:border-b-0">
         <div className="space-y-6">
           <div className="flex items-center gap-3">
             <Image
@@ -296,76 +324,33 @@ export function CalendlyBooking() {
 
           {/* Selectors */}
           <div className="space-y-4">
-            <div>
-              <label
-                htmlFor="booking-tech"
-                className="block text-[11px] font-semibold tracking-[0.16em] text-[#6b5747] uppercase"
-              >
-                Nailtech
-              </label>
-              <select
-                id="booking-tech"
-                value={technicianId}
-                disabled={step === "confirmed"}
-                onChange={(e) => {
-                  setTechnicianId(e.target.value);
-                  setPendingTime(null);
-                  setSelectedTime(null);
-                }}
-                className="bg-surface mt-1.5 w-full rounded-xl border border-[#2b1b12]/15 px-3.5 py-2.5 text-sm font-medium text-[#2b1b12] disabled:opacity-60"
-              >
-                {technicians.map((tech) => (
-                  <option key={tech.id} value={tech.id}>
-                    {tech.name} — Starts at {formatPeso(tech.startingPrice)}
-                  </option>
-                ))}
-              </select>
-            </div>
+            <CustomSelect
+              label="Nailtech"
+              value={technicianId}
+              options={techOptions}
+              disabled={step === "confirmed"}
+              onChange={(val) => {
+                setTechnicianId(val);
+                setPendingTime(null);
+                setSelectedTime(null);
+              }}
+            />
 
-            <div>
-              <label
-                htmlFor="booking-service"
-                className="block text-[11px] font-semibold tracking-[0.16em] text-[#6b5747] uppercase"
-              >
-                Service
-              </label>
-              <select
-                id="booking-service"
-                value={serviceId}
-                disabled={step === "confirmed"}
-                onChange={(e) => setServiceId(e.target.value)}
-                className="bg-surface mt-1.5 w-full rounded-xl border border-[#2b1b12]/15 px-3.5 py-2.5 text-sm font-medium text-[#2b1b12] disabled:opacity-60"
-              >
-                {services.map((service) => (
-                  <option key={service.id} value={service.id}>
-                    {service.name}
-                  </option>
-                ))}
-              </select>
-            </div>
+            <CustomSelect
+              label="Service"
+              value={serviceId}
+              options={serviceOptions}
+              disabled={step === "confirmed"}
+              onChange={setServiceId}
+            />
 
-            <div>
-              <label
-                htmlFor="booking-removal"
-                className="block text-[11px] font-semibold tracking-[0.16em] text-[#6b5747] uppercase"
-              >
-                Removal Add-On
-              </label>
-              <select
-                id="booking-removal"
-                value={removalId}
-                disabled={step === "confirmed"}
-                onChange={(e) => setRemovalId(e.target.value)}
-                className="bg-surface mt-1.5 w-full rounded-xl border border-[#2b1b12]/15 px-3.5 py-2.5 text-sm font-medium text-[#2b1b12] disabled:opacity-60"
-              >
-                <option value="none">No removal needed</option>
-                {removalItems.map((item) => (
-                  <option key={item.id} value={item.id}>
-                    {item.label} (+{formatPeso(item.price)})
-                  </option>
-                ))}
-              </select>
-            </div>
+            <CustomSelect
+              label="Removal Add-On"
+              value={removalId}
+              options={removalOptions}
+              disabled={step === "confirmed"}
+              onChange={setRemovalId}
+            />
           </div>
         </div>
 
