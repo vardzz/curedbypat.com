@@ -7,11 +7,6 @@ type TechnicianCardProps = {
   technician: Technician;
 };
 
-function getInitial(name: string): string {
-  const cleaned = name.replace(/^Miss\s+/i, "").trim();
-  return (cleaned[0] ?? name[0] ?? "").toUpperCase();
-}
-
 export function TechnicianCard({ technician }: TechnicianCardProps) {
   const isAly = technician.id === "aly";
 
@@ -31,20 +26,11 @@ export function TechnicianCard({ technician }: TechnicianCardProps) {
       </div>
 
       {/* Card body */}
-      <div className="flex flex-1 flex-col justify-between px-5 pt-3 pb-6">
+      <div className="flex flex-1 flex-col justify-between px-5 pt-4 pb-6">
         <div>
-          {/* Overlapping initial circle + role pill */}
-          <div className="relative z-10 flex items-end gap-2.5">
-            <div
-              aria-hidden="true"
-              className="-mt-8 flex h-11 w-11 shrink-0 items-center justify-center rounded-full border-2 border-[#faf6f0] bg-[#efe5d8] font-serif text-lg font-medium text-[#5c402c] shadow-xs"
-            >
-              {getInitial(technician.name)}
-            </div>
-            <span className="inline-block rounded-full border border-[#2b1b12]/18 bg-[#faf6f0] px-3 py-1 text-[10px] font-semibold tracking-[0.12em] text-[#5c493a] uppercase">
-              {technician.title}
-            </span>
-          </div>
+          <span className="inline-block rounded-full border border-[#2b1b12]/18 bg-[#faf6f0] px-3 py-1 text-[10px] font-semibold tracking-[0.12em] text-[#5c493a] uppercase">
+            {technician.title}
+          </span>
 
           <h3 className="mt-3 font-serif text-[1.65rem] leading-tight font-medium text-[#2b1b12]">
             {isAly ? (
