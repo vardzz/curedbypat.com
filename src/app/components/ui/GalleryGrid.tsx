@@ -18,7 +18,7 @@ export function GalleryGrid({ items }: GalleryGridProps) {
   if (items.length === 0) {
     return (
       <Container>
-        <div className="rounded-2xl border border-dashed border-[#2b1b12]/20 bg-surface p-8 text-center">
+        <div className="bg-surface rounded-2xl border border-dashed border-[#2b1b12]/20 p-8 text-center">
           <p className="text-sm text-[#5c493a]">
             Nail inspiration gallery photos will appear here once added.
           </p>
@@ -44,7 +44,7 @@ export function GalleryGrid({ items }: GalleryGridProps) {
 
   return (
     <>
-      <div className="flex snap-x snap-mandatory scroll-pl-4 gap-5 overflow-x-auto scroll-smooth pr-0 pl-4 [scrollbar-width:none] sm:scroll-pl-6 sm:gap-7 sm:pl-6 lg:scroll-pl-[max(2rem,calc((100vw-72rem)/2+2rem))] lg:pl-[max(2rem,calc((100vw-72rem)/2+2rem))] [&::-webkit-scrollbar]:hidden">
+      <div className="flex snap-x snap-mandatory scroll-pl-4 [scrollbar-width:none] gap-5 overflow-x-auto scroll-smooth pr-0 pl-4 sm:scroll-pl-6 sm:gap-7 sm:pl-6 lg:scroll-pl-[max(2rem,calc((100vw-72rem)/2+2rem))] lg:pl-[max(2rem,calc((100vw-72rem)/2+2rem))] [&::-webkit-scrollbar]:hidden">
         {items.map((item, index) => (
           <div
             key={item.id}

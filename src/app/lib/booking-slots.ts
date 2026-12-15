@@ -31,7 +31,10 @@ export function getManilaCurrentMinutes(): number {
   return hour * 60 + minute;
 }
 
-export function isSlotInPastForToday(dateStr: string, slotHHMM: string): boolean {
+export function isSlotInPastForToday(
+  dateStr: string,
+  slotHHMM: string,
+): boolean {
   const today = getManilaTodayString();
   if (dateStr < today) return true;
   if (dateStr > today) return false;
