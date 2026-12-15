@@ -39,7 +39,8 @@ export function buildJsonLd() {
       ? {
           address: {
             "@type": "PostalAddress",
-            streetAddress: "17 Cooperation St., B37 L3, Jubilation Enclave - North",
+            streetAddress:
+              "17 Cooperation St., B37 L3, Jubilation Enclave - North",
             addressLocality: "Biñan",
             addressRegion: "Laguna",
             addressCountry: "PH",
