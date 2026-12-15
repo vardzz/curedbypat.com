@@ -11,6 +11,7 @@ import { validateBookingDetails } from "@/app/lib/booking-validation";
 import {
   appendBookingToSheet,
   getBookedSlotsForDate,
+  isClientBlocked,
   isGoogleSheetsConfigured,
 } from "@/app/lib/google-sheets";
 
@@ -127,6 +128,21 @@ export async function POST(request: Request) {
   }
 
   try {
+    const blocked = await isClientBlocked({
+      phone,
+      instagramHandle,
+      email,
+    });
+    if (blocked) {
+      return NextResponse.json(
+        {
+          error:
+            "Unable to complete this booking online. Please message @curedbypat.x on Instagram for assistance.",
+        },
+        { status: 403 },
+      );
+    }
+
     const existingBooked = await getBookedSlotsForDate(date, technician.id);
     if (existingBooked.includes(time)) {
       return NextResponse.json(
