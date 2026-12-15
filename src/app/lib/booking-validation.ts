@@ -89,11 +89,11 @@ export function validateBookingField(
     case "instagramHandle": {
       if (!value) return null;
       if (!IG_HANDLE_RE.test(value)) {
-        return "Instagram handle may only use letters, numbers, periods, and underscores.";
+        return "Instagram username may only use letters, numbers, periods, and underscores.";
       }
       const bare = value.replace(/^@/, "");
       if (bare.startsWith(".") || bare.endsWith(".") || bare.includes("..")) {
-        return "Please enter a valid Instagram handle.";
+        return "Please enter a valid Instagram username.";
       }
       return null;
     }
