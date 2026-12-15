@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import { Menu, X } from "lucide-react";
 import { BookingButton } from "@/app/components/ui/BookingButton";
 import type { NavLink } from "@/app/lib/types";
@@ -86,13 +87,13 @@ export function MobileMenu({
               <ul className="space-y-1">
                 {nav.map((item) => (
                   <li key={item.href}>
-                    <a
+                    <Link
                       href={item.href}
                       onClick={() => setIsOpen(false)}
                       className="text-ink hover:bg-surface-muted flex min-h-[44px] items-center rounded-md px-3 text-base font-medium transition-colors"
                     >
                       {item.label}
-                    </a>
+                    </Link>
                   </li>
                 ))}
               </ul>
