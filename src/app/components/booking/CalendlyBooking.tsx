@@ -711,7 +711,7 @@ export function CalendlyBooking() {
                   htmlFor="customer-ig"
                   className="block text-xs font-semibold tracking-wide text-[#4a3628]"
                 >
-                  Instagram Handle
+                  Instagram Username
                 </label>
                 <input
                   id="customer-ig"
@@ -732,7 +732,7 @@ export function CalendlyBooking() {
                   aria-describedby={
                     fieldErrors.instagramHandle ? "customer-ig-error" : undefined
                   }
-                  placeholder="Your Instagram handle"
+                  placeholder="Your Instagram username"
                   className={`bg-surface mt-1.5 w-full rounded-xl border px-3.5 py-2.5 text-sm text-[#2b1b12] placeholder:text-[#8c7a6b] ${
                     fieldErrors.instagramHandle
                       ? "border-red-700 focus:border-red-700"
