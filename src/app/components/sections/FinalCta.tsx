@@ -26,16 +26,20 @@ export function FinalCta() {
           {location ? (
             <p className="mt-5 inline-flex items-center gap-1.5 text-xs font-semibold tracking-[0.18em] text-[#6b5747] uppercase">
               <MapPin
-                className="h-3.5 w-3.5 text-[#7a4e36]"
+                className="h-3.5 w-3.5 text-[#400000]"
                 aria-hidden="true"
               />
               <span>{location}</span>
             </p>
           ) : null}
 
+          <p className="mt-5 font-carrd-script text-xl text-[#400000] sm:text-2xl">
+            Book your appointment
+          </p>
+
           <h2
             id="final-cta-heading"
-            className="mt-4 max-w-xl font-serif text-3xl leading-[1.12] font-medium tracking-[-0.015em] text-[#2b1b12] sm:text-5xl"
+            className="mt-3 max-w-xl font-serif text-3xl leading-[1.12] font-medium tracking-[-0.015em] text-[#2b1b12] sm:text-5xl"
           >
             {finalCta.heading}
           </h2>

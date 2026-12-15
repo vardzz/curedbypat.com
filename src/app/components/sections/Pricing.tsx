@@ -15,12 +15,12 @@ export function Pricing() {
         <div className="mx-auto max-w-4xl rounded-3xl border border-[#2b1b12]/12 bg-[#faf6f0] px-5 py-12 text-[#2b1b12] shadow-[0_24px_60px_rgba(30,27,24,0.28)] sm:px-10 sm:py-16">
           {/* Carrd-inspired signature header */}
           <div className="mx-auto max-w-xl text-center">
-            <p className="font-script text-4xl text-[#5a2b20] sm:text-5xl">
+            <p className="font-carrd-script text-2xl leading-relaxed text-[#400000] sm:text-4xl">
               Service Menu &amp; Pricing
             </p>
             <h2
               id="pricing-heading"
-              className="mt-2 text-[11px] font-semibold tracking-[0.28em] text-[#4a3628] uppercase"
+              className="mt-3 font-display text-xs font-bold tracking-[0.28em] text-[#400000] uppercase"
             >
               {siteConfig.name}
             </h2>
