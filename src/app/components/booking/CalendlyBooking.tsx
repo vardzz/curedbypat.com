@@ -824,6 +824,41 @@ export function CalendlyBooking() {
               ) : null}
             </div>
 
+            <div className="flex items-start gap-3 rounded-2xl border border-[#2b1b12]/12 bg-[#f5efe6] px-4 py-3 text-xs leading-relaxed text-[#5c493a]">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+                className="mt-0.5 h-4 w-4 shrink-0 text-[#7a4e36]"
+              >
+                <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
+                <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+                <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
+              </svg>
+              <p>
+                <span className="font-semibold text-[#2b1b12]">
+                  Sending nail inspiration?
+                </span>{" "}
+                After booking, message us on Instagram at{" "}
+                <a
+                  href={
+                    siteConfig.socials[0]?.href ??
+                    "https://www.instagram.com/curedbypat.x/"
+                  }
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-semibold text-[#3a271c] underline decoration-[#3a271c]/40 underline-offset-2 transition-colors hover:text-[#7a4e36]"
+                >
+                  {siteConfig.socials[0]?.label ?? "@curedbypat.x"}
+                </a>{" "}
+                with your booking confirmation and nail inspo photo.
+              </p>
+            </div>
+
             <button
               type="submit"
               disabled={submitting}
