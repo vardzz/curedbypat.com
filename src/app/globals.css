@@ -11,6 +11,8 @@
   --accent-hover: #734b3a;
   --accent-soft: #f5eae4;
   --on-accent: #ffffff;
+  --burgundy: #400000;
+  --sand: #c7b599;
 
   --radius-sm: 0.375rem;
   --radius-md: 0.75rem;
@@ -31,10 +33,14 @@
   --color-accent-hover: var(--accent-hover);
   --color-accent-soft: var(--accent-soft);
   --color-on-accent: var(--on-accent);
+  --color-burgundy: var(--burgundy);
+  --color-sand: var(--sand);
 
   --font-sans: var(--font-sans);
   --font-serif: var(--font-serif);
   --font-script: var(--font-script);
+  --font-carrd-script: var(--font-carrd-script);
+  --font-display: var(--font-display);
 
   --radius-sm: var(--radius-sm);
   --radius-md: var(--radius-md);

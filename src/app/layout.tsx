@@ -2,8 +2,10 @@ import type { Metadata } from "next";
 import { Analytics } from "@vercel/analytics/next";
 import {
   Alex_Brush,
+  Anybody,
   Cormorant_Garamond,
-  Plus_Jakarta_Sans,
+  DM_Sans,
+  Homemade_Apple,
 } from "next/font/google";
 import { Footer } from "@/app/components/layout/Footer";
 import { Navbar } from "@/app/components/layout/Navbar";
@@ -18,6 +20,20 @@ const alexBrush = Alex_Brush({
   display: "swap",
 });
 
+const homemadeApple = Homemade_Apple({
+  variable: "--font-carrd-script",
+  subsets: ["latin"],
+  weight: ["400"],
+  display: "swap",
+});
+
+const anybody = Anybody({
+  variable: "--font-display",
+  subsets: ["latin"],
+  weight: ["400", "500", "700"],
+  display: "swap",
+});
+
 const cormorantGaramond = Cormorant_Garamond({
   variable: "--font-serif",
   subsets: ["latin"],
@@ -26,10 +42,10 @@ const cormorantGaramond = Cormorant_Garamond({
   display: "swap",
 });
 
-const plusJakartaSans = Plus_Jakarta_Sans({
+const dmSans = DM_Sans({
   variable: "--font-sans",
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+  weight: ["400", "500", "700"],
   display: "swap",
 });
 
@@ -61,7 +77,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${alexBrush.variable} ${cormorantGaramond.variable} ${plusJakartaSans.variable} h-full antialiased`}
+      className={`${alexBrush.variable} ${homemadeApple.variable} ${anybody.variable} ${cormorantGaramond.variable} ${dmSans.variable} h-full antialiased`}
     >
       <body
         id="top"
