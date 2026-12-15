@@ -97,6 +97,41 @@ async function getAccessToken(
   return data.access_token;
 }
 
+function normalizeSheetDate(raw: string): string {
+  const trimmed = raw.trim();
+  // YYYY-MM-DD or YYYY/MM/DD
+  const isoMatch = trimmed.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})$/);
+  if (isoMatch) {
+    return `${isoMatch[1]}-${isoMatch[2].padStart(2, "0")}-${isoMatch[3].padStart(2, "0")}`;
+  }
+  // MM/DD/YYYY or MM-DD-YYYY
+  const usMatch = trimmed.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})$/);
+  if (usMatch) {
+    return `${usMatch[3]}-${usMatch[1].padStart(2, "0")}-${usMatch[2].padStart(2, "0")}`;
+  }
+  return trimmed;
+}
+
+function normalizeSheetTime(raw: string): string {
+  const trimmed = raw.trim();
+  // 12-hour format e.g. "5:30 PM" or "10:00 AM"
+  const ampmMatch = trimmed.match(/^(\d{1,2}):(\d{2})(?::\d{2})?\s*(AM|PM)$/i);
+  if (ampmMatch) {
+    let hour = Number(ampmMatch[1]);
+    const minute = ampmMatch[2];
+    const period = ampmMatch[3].toUpperCase();
+    if (period === "PM" && hour < 12) hour += 12;
+    if (period === "AM" && hour === 12) hour = 0;
+    return `${String(hour).padStart(2, "0")}:${minute}`;
+  }
+  // 24-hour format e.g. "17:30" or "17:30:00"
+  const h24Match = trimmed.match(/^(\d{1,2}):(\d{2})(?::\d{2})?$/);
+  if (h24Match) {
+    return `${h24Match[1].padStart(2, "0")}:${h24Match[2]}`;
+  }
+  return trimmed;
+}
+
 export function isGoogleSheetsConfigured(): boolean {
   return getSheetsConfig() !== null;
 }
@@ -129,14 +164,14 @@ export async function getBookedSlotsForDate(
   // Skip header row (index 0) and match active bookings on date + technician
   const booked: string[] = [];
   for (const row of rows.slice(1)) {
-    const status = (row[2] ?? "").toLowerCase();
-    const rowDate = row[3] ?? "";
-    const rowTime = row[4] ?? "";
-    const rowTechId = row[5] ?? "";
+    const status = (row[2] ?? "").trim().toLowerCase();
+    const rowDate = normalizeSheetDate(row[3] ?? "");
+    const rowTime = normalizeSheetTime(row[4] ?? "");
+    const rowTechId = (row[5] ?? "").trim().toLowerCase();
 
     if (
       rowDate === date &&
-      rowTechId === technicianId &&
+      rowTechId === technicianId.toLowerCase() &&
       status !== "cancelled" &&
       status !== "declined" &&
       rowTime
