@@ -16,6 +16,10 @@ import {
   MapPin,
 } from "lucide-react";
 import {
+  BookingConfirmationModal,
+  type ConfirmedBookingDetails,
+} from "@/app/components/booking/BookingConfirmationModal";
+import {
   CustomSelect,
   type SelectOption,
 } from "@/app/components/ui/CustomSelect";
@@ -120,6 +124,8 @@ export function CalendlyBooking() {
   const [submitting, setSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [confirmed, setConfirmed] = useState<ConfirmedBooking | null>(null);
+  const [modalBooking, setModalBooking] =
+    useState<ConfirmedBookingDetails | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -237,6 +243,13 @@ export function CalendlyBooking() {
       }
 
       setConfirmed(data);
+      setModalBooking({
+        ...data,
+        timeLabel:
+          DAILY_TIME_SLOTS.find((s) => s.value === data.time)?.label ??
+          data.time,
+        readableDate: formatReadableDate(data.date),
+      });
       setStep("confirmed");
     } catch {
       setErrorMessage("Network error while saving your booking.");
@@ -754,6 +767,19 @@ export function CalendlyBooking() {
           </div>
         ) : null}
       </div>
+
+      <BookingConfirmationModal
+        booking={modalBooking}
+        onClose={() => setModalBooking(null)}
+        onBookAnother={() => {
+          setModalBooking(null);
+          setConfirmed(null);
+          setPendingTime(null);
+          setSelectedTime(null);
+          setFetchedKey("");
+          setStep("calendar");
+        }}
+      />
     </div>
   );
 }
