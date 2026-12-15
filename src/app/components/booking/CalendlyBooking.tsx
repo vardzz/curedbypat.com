@@ -32,6 +32,12 @@ import {
   getManilaTodayString,
   isSlotInPastForToday,
 } from "@/app/lib/booking-slots";
+import {
+  validateBookingDetails,
+  validateBookingField,
+  type BookingFieldErrors,
+  type BookingFieldName,
+} from "@/app/lib/booking-validation";
 import { formatPeso } from "@/app/lib/format";
 
 type AvailabilitySlot = {
@@ -121,6 +127,7 @@ export function CalendlyBooking() {
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
   const [notes, setNotes] = useState("");
+  const [fieldErrors, setFieldErrors] = useState<BookingFieldErrors>({});
   const [submitting, setSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [confirmed, setConfirmed] = useState<ConfirmedBooking | null>(null);
@@ -211,10 +218,62 @@ export function CalendlyBooking() {
     setStep("details");
   };
 
+  const handleFieldBlur = (field: BookingFieldName, value: string) => {
+    const error = validateBookingField(field, value);
+    setFieldErrors((prev) => {
+      if (!error && !prev[field]) return prev;
+      const next = { ...prev };
+      if (error) {
+        next[field] = error;
+      } else {
+        delete next[field];
+      }
+      return next;
+    });
+  };
+
+  const handleFieldChange = (
+    field: BookingFieldName,
+    value: string,
+    setter: (val: string) => void,
+  ) => {
+    setter(value);
+    if (fieldErrors[field]) {
+      const error = validateBookingField(field, value);
+      setFieldErrors((prev) => {
+        const next = { ...prev };
+        if (error) {
+          next[field] = error;
+        } else {
+          delete next[field];
+        }
+        return next;
+      });
+    }
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedTime) return;
 
+    const validation = validateBookingDetails({
+      customerName,
+      phone,
+      instagramHandle,
+      email,
+      notes,
+    });
+
+    if (!validation.valid) {
+      setFieldErrors(validation.errors);
+      setErrorMessage(
+        validation.firstError ??
+          "Please review the highlighted fields before confirming your booking.",
+      );
+      return;
+    }
+
+    setFieldErrors({});
     setSubmitting(true);
     setErrorMessage(null);
 
@@ -534,7 +593,7 @@ export function CalendlyBooking() {
         ) : null}
 
         {step === "details" ? (
-          <form onSubmit={handleSubmit} className="space-y-6">
+          <form onSubmit={handleSubmit} noValidate className="space-y-6">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <button
                 type="button"
@@ -576,11 +635,37 @@ export function CalendlyBooking() {
                   id="customer-name"
                   type="text"
                   required
+                  maxLength={80}
                   value={customerName}
-                  onChange={(e) => setCustomerName(e.target.value)}
-                  placeholder="Jane Dela Cruz"
-                  className="bg-surface mt-1.5 w-full rounded-xl border border-[#2b1b12]/15 px-3.5 py-2.5 text-sm text-[#2b1b12]"
+                  onChange={(e) =>
+                    handleFieldChange(
+                      "customerName",
+                      e.target.value,
+                      setCustomerName,
+                    )
+                  }
+                  onBlur={(e) =>
+                    handleFieldBlur("customerName", e.target.value)
+                  }
+                  aria-invalid={Boolean(fieldErrors.customerName)}
+                  aria-describedby={
+                    fieldErrors.customerName ? "customer-name-error" : undefined
+                  }
+                  placeholder="Your name"
+                  className={`bg-surface mt-1.5 w-full rounded-xl border px-3.5 py-2.5 text-sm text-[#2b1b12] placeholder:text-[#8c7a6b] ${
+                    fieldErrors.customerName
+                      ? "border-red-700 focus:border-red-700"
+                      : "border-[#2b1b12]/15"
+                  }`}
                 />
+                {fieldErrors.customerName ? (
+                  <p
+                    id="customer-name-error"
+                    className="mt-1 text-xs text-red-800"
+                  >
+                    {fieldErrors.customerName}
+                  </p>
+                ) : null}
               </div>
 
               <div>
@@ -594,11 +679,31 @@ export function CalendlyBooking() {
                   id="customer-phone"
                   type="tel"
                   required
+                  maxLength={18}
                   value={phone}
-                  onChange={(e) => setPhone(e.target.value)}
-                  placeholder="0917 000 0000"
-                  className="bg-surface mt-1.5 w-full rounded-xl border border-[#2b1b12]/15 px-3.5 py-2.5 text-sm text-[#2b1b12]"
+                  onChange={(e) =>
+                    handleFieldChange("phone", e.target.value, setPhone)
+                  }
+                  onBlur={(e) => handleFieldBlur("phone", e.target.value)}
+                  aria-invalid={Boolean(fieldErrors.phone)}
+                  aria-describedby={
+                    fieldErrors.phone ? "customer-phone-error" : undefined
+                  }
+                  placeholder="Your mobile number"
+                  className={`bg-surface mt-1.5 w-full rounded-xl border px-3.5 py-2.5 text-sm text-[#2b1b12] placeholder:text-[#8c7a6b] ${
+                    fieldErrors.phone
+                      ? "border-red-700 focus:border-red-700"
+                      : "border-[#2b1b12]/15"
+                  }`}
                 />
+                {fieldErrors.phone ? (
+                  <p
+                    id="customer-phone-error"
+                    className="mt-1 text-xs text-red-800"
+                  >
+                    {fieldErrors.phone}
+                  </p>
+                ) : null}
               </div>
 
               <div>
@@ -611,11 +716,37 @@ export function CalendlyBooking() {
                 <input
                   id="customer-ig"
                   type="text"
+                  maxLength={31}
                   value={instagramHandle}
-                  onChange={(e) => setInstagramHandle(e.target.value)}
-                  placeholder="@yourhandle"
-                  className="bg-surface mt-1.5 w-full rounded-xl border border-[#2b1b12]/15 px-3.5 py-2.5 text-sm text-[#2b1b12]"
+                  onChange={(e) =>
+                    handleFieldChange(
+                      "instagramHandle",
+                      e.target.value,
+                      setInstagramHandle,
+                    )
+                  }
+                  onBlur={(e) =>
+                    handleFieldBlur("instagramHandle", e.target.value)
+                  }
+                  aria-invalid={Boolean(fieldErrors.instagramHandle)}
+                  aria-describedby={
+                    fieldErrors.instagramHandle ? "customer-ig-error" : undefined
+                  }
+                  placeholder="Your Instagram handle"
+                  className={`bg-surface mt-1.5 w-full rounded-xl border px-3.5 py-2.5 text-sm text-[#2b1b12] placeholder:text-[#8c7a6b] ${
+                    fieldErrors.instagramHandle
+                      ? "border-red-700 focus:border-red-700"
+                      : "border-[#2b1b12]/15"
+                  }`}
                 />
+                {fieldErrors.instagramHandle ? (
+                  <p
+                    id="customer-ig-error"
+                    className="mt-1 text-xs text-red-800"
+                  >
+                    {fieldErrors.instagramHandle}
+                  </p>
+                ) : null}
               </div>
 
               <div>
@@ -628,11 +759,31 @@ export function CalendlyBooking() {
                 <input
                   id="customer-email"
                   type="email"
+                  maxLength={120}
                   value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="you@example.com"
-                  className="bg-surface mt-1.5 w-full rounded-xl border border-[#2b1b12]/15 px-3.5 py-2.5 text-sm text-[#2b1b12]"
+                  onChange={(e) =>
+                    handleFieldChange("email", e.target.value, setEmail)
+                  }
+                  onBlur={(e) => handleFieldBlur("email", e.target.value)}
+                  aria-invalid={Boolean(fieldErrors.email)}
+                  aria-describedby={
+                    fieldErrors.email ? "customer-email-error" : undefined
+                  }
+                  placeholder="Your email address"
+                  className={`bg-surface mt-1.5 w-full rounded-xl border px-3.5 py-2.5 text-sm text-[#2b1b12] placeholder:text-[#8c7a6b] ${
+                    fieldErrors.email
+                      ? "border-red-700 focus:border-red-700"
+                      : "border-[#2b1b12]/15"
+                  }`}
                 />
+                {fieldErrors.email ? (
+                  <p
+                    id="customer-email-error"
+                    className="mt-1 text-xs text-red-800"
+                  >
+                    {fieldErrors.email}
+                  </p>
+                ) : null}
               </div>
             </div>
 
@@ -646,11 +797,31 @@ export function CalendlyBooking() {
               <textarea
                 id="customer-notes"
                 rows={3}
+                maxLength={500}
                 value={notes}
-                onChange={(e) => setNotes(e.target.value)}
-                placeholder="Preferred shape, length, or link to your nail inspo photo..."
-                className="bg-surface mt-1.5 w-full rounded-xl border border-[#2b1b12]/15 px-3.5 py-2.5 text-sm text-[#2b1b12]"
+                onChange={(e) =>
+                  handleFieldChange("notes", e.target.value, setNotes)
+                }
+                onBlur={(e) => handleFieldBlur("notes", e.target.value)}
+                aria-invalid={Boolean(fieldErrors.notes)}
+                aria-describedby={
+                  fieldErrors.notes ? "customer-notes-error" : undefined
+                }
+                placeholder="Your preferred nail shape, length, or inspo notes..."
+                className={`bg-surface mt-1.5 w-full rounded-xl border px-3.5 py-2.5 text-sm text-[#2b1b12] placeholder:text-[#8c7a6b] ${
+                  fieldErrors.notes
+                    ? "border-red-700 focus:border-red-700"
+                    : "border-[#2b1b12]/15"
+                }`}
               />
+              {fieldErrors.notes ? (
+                <p
+                  id="customer-notes-error"
+                  className="mt-1 text-xs text-red-800"
+                >
+                  {fieldErrors.notes}
+                </p>
+              ) : null}
             </div>
 
             <button
