@@ -71,7 +71,7 @@ export function CustomSelect({
         aria-labelledby={labelId}
         aria-controls={listboxId}
         onClick={() => setIsOpen((prev) => !prev)}
-        className={`mt-1.5 flex min-h-[44px] w-full items-center justify-between gap-2 rounded-xl border bg-surface px-3.5 py-2.5 text-left text-sm transition-colors disabled:cursor-not-allowed disabled:opacity-60 ${
+        className={`bg-surface mt-1.5 flex min-h-[44px] w-full items-center justify-between gap-2 rounded-xl border px-3.5 py-2.5 text-left text-sm transition-colors disabled:cursor-not-allowed disabled:opacity-60 ${
           isOpen
             ? "border-[#3a271c] ring-2 ring-[#3a271c]/15"
             : "border-[#2b1b12]/15 hover:border-[#2b1b12]/35"
@@ -105,11 +105,7 @@ export function CustomSelect({
           {options.map((option) => {
             const isSelected = option.value === value;
             return (
-              <li
-                key={option.value}
-                role="option"
-                aria-selected={isSelected}
-              >
+              <li key={option.value} role="option" aria-selected={isSelected}>
                 <button
                   type="button"
                   onClick={() => {

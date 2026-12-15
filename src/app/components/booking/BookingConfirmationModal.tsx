@@ -78,7 +78,7 @@ export function BookingConfirmationModal({
       {booking ? (
         <div className="flex max-h-[92dvh] flex-col">
           {/* Top sticky modal bar */}
-          <div className="flex items-center justify-between border-b border-[#2b1b12]/10 bg-surface px-5 py-3.5 sm:px-7">
+          <div className="bg-surface flex items-center justify-between border-b border-[#2b1b12]/10 px-5 py-3.5 sm:px-7">
             <div className="flex items-center gap-2.5">
               <Image
                 src="/brand/logo-badge.webp"
@@ -126,7 +126,7 @@ export function BookingConfirmationModal({
               </p>
 
               {/* Reference Code */}
-              <div className="inline-flex items-center gap-2 rounded-full border border-[#400000]/20 bg-surface px-4 py-1.5 text-xs">
+              <div className="bg-surface inline-flex items-center gap-2 rounded-full border border-[#400000]/20 px-4 py-1.5 text-xs">
                 <span className="font-medium text-[#6b5747]">Reference:</span>
                 <span className="font-mono font-semibold text-[#400000]">
                   {booking.referenceCode}
@@ -153,7 +153,7 @@ export function BookingConfirmationModal({
             </div>
 
             {/* Appointment Summary */}
-            <dl className="divide-y divide-[#2b1b12]/10 rounded-2xl border border-[#2b1b12]/12 bg-surface px-5 py-1.5 text-sm">
+            <dl className="bg-surface divide-y divide-[#2b1b12]/10 rounded-2xl border border-[#2b1b12]/12 px-5 py-1.5 text-sm">
               <div className="flex justify-between gap-4 py-2.5">
                 <dt className="text-[#6b5747]">Date &amp; Time</dt>
                 <dd className="text-right font-medium text-[#2b1b12]">
@@ -187,8 +187,8 @@ export function BookingConfirmationModal({
             </dl>
 
             {/* Getting to our studio */}
-            <div className="space-y-3 rounded-2xl border border-[#2b1b12]/12 bg-surface p-5 text-xs leading-relaxed text-[#4a3628]">
-              <p className="flex items-center gap-2 font-display text-[11px] font-bold tracking-[0.18em] text-[#400000] uppercase">
+            <div className="bg-surface space-y-3 rounded-2xl border border-[#2b1b12]/12 p-5 text-xs leading-relaxed text-[#4a3628]">
+              <p className="font-display flex items-center gap-2 text-[11px] font-bold tracking-[0.18em] text-[#400000] uppercase">
                 <MapPin className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                 <span>Getting to our studio</span>
               </p>
@@ -243,9 +243,8 @@ export function BookingConfirmationModal({
                 </li>
                 <li>
                   <strong>2. Late arrival policy.</strong> Please arrive 10
-                  minutes early. Fees apply:{" "}
-                  <strong>10 min late — ₱350</strong> ·{" "}
-                  <strong>15 min late — ₱400</strong> ·{" "}
+                  minutes early. Fees apply: <strong>10 min late — ₱350</strong>{" "}
+                  · <strong>15 min late — ₱400</strong> ·{" "}
                   <strong>20 min late — Automatic cancellation</strong> (no
                   guarantee of accommodation or rescheduling).
                 </li>
@@ -270,13 +269,13 @@ export function BookingConfirmationModal({
               </ol>
             </div>
 
-            <p className="text-center font-carrd-script text-base leading-relaxed text-[#400000]">
+            <p className="font-carrd-script text-center text-base leading-relaxed text-[#400000]">
               Thank you for choosing Cured by Pat. See you soon, babe! ♡
             </p>
           </div>
 
           {/* Sticky modal footer */}
-          <div className="flex flex-wrap items-center justify-end gap-3 border-t border-[#2b1b12]/10 bg-surface px-5 py-3.5 sm:px-7">
+          <div className="bg-surface flex flex-wrap items-center justify-end gap-3 border-t border-[#2b1b12]/10 px-5 py-3.5 sm:px-7">
             <button
               type="button"
               onClick={onBookAnother}

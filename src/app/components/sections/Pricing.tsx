@@ -20,7 +20,7 @@ export function Pricing() {
             </p>
             <h2
               id="pricing-heading"
-              className="mt-3 font-display text-xs font-bold tracking-[0.28em] text-[#400000] uppercase"
+              className="font-display mt-3 text-xs font-bold tracking-[0.28em] text-[#400000] uppercase"
             >
               {siteConfig.name}
             </h2>
