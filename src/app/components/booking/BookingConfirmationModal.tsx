@@ -3,8 +3,9 @@
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { Check, CheckCircle2, Copy, MapPin, X } from "lucide-react";
+import { Check, CheckCircle2, Copy, Download, MapPin, X } from "lucide-react";
 import { siteConfig } from "@/app/content/site";
+import { downloadBookingConfirmation } from "@/app/lib/download-confirmation";
 import { formatPeso } from "@/app/lib/format";
 
 export type ConfirmedBookingDetails = {
@@ -32,6 +33,7 @@ export function BookingConfirmationModal({
 }: BookingConfirmationModalProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [copied, setCopied] = useState(false);
+  const [downloading, setDownloading] = useState(false);
   const isOpen = booking !== null;
 
   useEffect(() => {
@@ -60,6 +62,16 @@ export function BookingConfirmationModal({
       setTimeout(() => setCopied(false), 2000);
     } catch {
       // Ignore clipboard permission errors.
+    }
+  };
+
+  const handleDownload = async () => {
+    if (!booking || downloading) return;
+    setDownloading(true);
+    try {
+      await downloadBookingConfirmation(booking);
+    } finally {
+      setDownloading(false);
     }
   };
 
@@ -275,21 +287,33 @@ export function BookingConfirmationModal({
           </div>
 
           {/* Sticky modal footer */}
-          <div className="bg-surface flex flex-wrap items-center justify-end gap-3 border-t border-[#2b1b12]/10 px-5 py-3.5 sm:px-7">
+          <div className="bg-surface flex flex-wrap items-center justify-between gap-3 border-t border-[#2b1b12]/10 px-5 py-3.5 sm:px-7">
             <button
               type="button"
-              onClick={onBookAnother}
-              className="inline-flex min-h-[42px] items-center justify-center rounded-full border border-[#2b1b12]/20 bg-[#faf6f0] px-5 py-2 text-xs font-semibold text-[#2b1b12] transition-colors hover:bg-[#efe5d8]"
+              disabled={downloading}
+              onClick={handleDownload}
+              className="inline-flex min-h-[42px] items-center justify-center gap-2 rounded-full border border-[#400000]/25 bg-[#faf6f0] px-4 py-2 text-xs font-semibold text-[#400000] transition-colors hover:bg-[#efe5d8] disabled:opacity-60"
             >
-              Book another slot
+              <Download className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>{downloading ? "Preparing…" : "Download Copy"}</span>
             </button>
-            <Link
-              href="/"
-              onClick={onClose}
-              className="inline-flex min-h-[42px] items-center justify-center rounded-full bg-[#3a271c] px-6 py-2 text-xs font-semibold text-[#faf7f4] transition-colors hover:bg-[#4b3426]"
-            >
-              Done — Back to Studio
-            </Link>
+
+            <div className="flex flex-wrap items-center gap-2.5">
+              <button
+                type="button"
+                onClick={onBookAnother}
+                className="inline-flex min-h-[42px] items-center justify-center rounded-full border border-[#2b1b12]/20 bg-[#faf6f0] px-4 py-2 text-xs font-semibold text-[#2b1b12] transition-colors hover:bg-[#efe5d8]"
+              >
+                Book another slot
+              </button>
+              <Link
+                href="/"
+                onClick={onClose}
+                className="inline-flex min-h-[42px] items-center justify-center rounded-full bg-[#3a271c] px-5 py-2 text-xs font-semibold text-[#faf7f4] transition-colors hover:bg-[#4b3426]"
+              >
+                Done — Back to Studio
+              </Link>
+            </div>
           </div>
         </div>
       ) : null}
