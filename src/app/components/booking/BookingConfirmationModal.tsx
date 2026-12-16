@@ -239,39 +239,30 @@ export function BookingConfirmationModal({
                     </CardTitle>
                     <CardDescription className="text-xs text-[#4a3628]">
                       <strong className="text-[#2b1b12]">
-                        New Studio Address:
+                        Studio Location:
                       </strong>{" "}
                       {siteConfig.location}
                     </CardDescription>
                   </CardHeader>
 
                   <CardContent className="space-y-3 px-5 text-xs leading-relaxed text-[#4a3628]">
-                    <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                      <div className="rounded-xl border border-[#2b1b12]/8 bg-[#faf6f0] p-3">
-                        <p className="font-semibold text-[#2b1b12]">
-                          Angkas, Google Maps &amp; Joyride
-                        </p>
-                        <p className="mt-0.5 text-[#5c493a]">
-                          Search and use the pin{" "}
-                          <strong>“Krabby’s Place.”</strong>
-                        </p>
-                      </div>
-                      <div className="rounded-xl border border-[#2b1b12]/8 bg-[#faf6f0] p-3">
-                        <p className="font-semibold text-[#2b1b12]">Grab</p>
-                        <p className="mt-0.5 text-[#5c493a]">
-                          Search{" "}
-                          <strong>
-                            “Blk 36 Lot 5, Jubilation Enclave North”
-                          </strong>
-                        </p>
-                      </div>
+                    <div className="rounded-xl border border-[#2b1b12]/8 bg-[#faf6f0] p-3">
+                      <p className="font-semibold text-[#2b1b12]">
+                        Exact Address &amp; Map Pins
+                      </p>
+                      <p className="mt-0.5 text-[#5c493a]">
+                        For privacy and security, our exact street address and
+                        map pins will be sent to you via{" "}
+                        <strong>@curedbypat.x</strong> on Instagram once your
+                        booking is confirmed.
+                      </p>
                     </div>
 
                     <ul className="space-y-1 text-[#5c493a]">
                       <li>
-                        • <strong>Village Entrance:</strong> Present a valid ID,
-                        inform the guard of your appointment with Cured by Pat,
-                        and keep the studio address handy.
+                        • <strong>Village Entrance:</strong> Present a valid ID
+                        and inform the guard of your appointment with Cured by
+                        Pat.
                       </li>
                       <li>
                         • <strong>Commute &amp; Parking:</strong> No tricycles

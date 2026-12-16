@@ -3,8 +3,7 @@ import type { SiteConfig } from "@/app/lib/types";
 export const siteConfig: SiteConfig = {
   name: "Cured by Pat",
   tagline: "Thoughtfully detailed. Beautifully done.",
-  location:
-    "17 Cooperation St., B37 L3, Jubilation Enclave - North, Biñan, Laguna",
+  location: "Jubilation Enclave North, Biñan, Laguna",
   description:
     "Thoughtfully detailed. Beautifully done. Nail services, starting rates, removal, and inspiration gallery by Cured by Pat.",
   intro:

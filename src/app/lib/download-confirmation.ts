@@ -94,7 +94,7 @@ export async function downloadBookingConfirmation(
   );
   const pinLines = measureWrappedLines(
     mCtx,
-    "Angkas / Maps / Joyride: “Krabby’s Place.”  •  Grab: “Blk 36 Lot 5, Jubilation Enclave North”",
+    "Exact address & map pins are shared privately via @curedbypat.x on Instagram.",
     innerW,
   );
   const gateLines = measureWrappedLines(

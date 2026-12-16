@@ -1007,11 +1007,9 @@ export function CalendlyBooking() {
               </p>
               <ul className="space-y-1.5">
                 <li>
-                  <strong>Address:</strong> {siteConfig.location}
-                </li>
-                <li>
-                  <strong>Pins:</strong> “Krabby’s Place.” (Angkas / Google Maps
-                  / Joyride) · “Blk 36 Lot 5, Jubilation Enclave North” (Grab)
+                  <strong>Location:</strong> {siteConfig.location} (exact
+                  address &amp; map pins will be sent via @curedbypat.x on
+                  Instagram)
                 </li>
                 <li>
                   <strong>Gate &amp; Arrival:</strong> Bring a valid ID for

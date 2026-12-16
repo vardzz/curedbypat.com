@@ -29,7 +29,7 @@ export const faqItems: FaqItem[] = [
     id: "studio-location",
     question: "Where is the studio located and how do I enter the village?",
     answer:
-      "We are at 17 Cooperation St., B37 L3, Jubilation Enclave - North, Biñan, Laguna. Pin “Krabby’s Place.” on Angkas, Google Maps, or Joyride, or “Blk 36 Lot 5, Jubilation Enclave North” on Grab. Please bring a valid ID for the village gate and give us a heads-up if bringing a vehicle (no tricycles inside the subdivision).",
+      "We are located at Jubilation Enclave North, Biñan, Laguna. Exact street address and map pins are shared privately via Instagram (@curedbypat.x) once your booking is confirmed. Please bring a valid ID for the village gate and give us a heads-up if bringing a vehicle (no tricycles inside the subdivision).",
   },
   {
     id: "companions",
