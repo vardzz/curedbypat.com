@@ -63,7 +63,7 @@ export function HeroShowcase() {
         <div className="space-y-5 lg:col-span-4 lg:justify-self-end">
           <div className="flex items-center gap-4">
             <p className="shrink-0 text-xs font-medium tracking-[0.22em] text-[#faf7f4]/80 uppercase">
-              Nail Tech Salon
+              Private Nail Studio
             </p>
             <span aria-hidden="true" className="h-px flex-1 bg-[#faf7f4]/35" />
           </div>
