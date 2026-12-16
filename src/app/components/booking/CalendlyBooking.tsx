@@ -28,8 +28,9 @@ import { services } from "@/app/content/services";
 import { siteConfig } from "@/app/content/site";
 import { technicians } from "@/app/content/technicians";
 import {
-  DAILY_TIME_SLOTS,
   getManilaTodayString,
+  getTimeSlotLabel,
+  getTimeSlotsForTechnician,
   isSlotInPastForToday,
 } from "@/app/lib/booking-slots";
 import {
@@ -123,7 +124,7 @@ export function CalendlyBooking() {
   );
 
   const [slots, setSlots] = useState<AvailabilitySlot[]>(() =>
-    DAILY_TIME_SLOTS.map((s) => ({
+    getTimeSlotsForTechnician(defaultTechId).map((s) => ({
       value: s.value,
       label: s.label,
       available: !isSlotInPastForToday(todayStr, s.value),
@@ -340,9 +341,7 @@ export function CalendlyBooking() {
       setConfirmed(data);
       setModalBooking({
         ...data,
-        timeLabel:
-          DAILY_TIME_SLOTS.find((s) => s.value === data.time)?.label ??
-          data.time,
+        timeLabel: getTimeSlotLabel(data.time),
         readableDate: formatReadableDate(data.date),
       });
       setStep("confirmed");
@@ -353,9 +352,9 @@ export function CalendlyBooking() {
     }
   };
 
-  const selectedTimeLabel =
-    DAILY_TIME_SLOTS.find((s) => s.value === selectedTime)?.label ??
-    selectedTime;
+  const selectedTimeLabel = selectedTime
+    ? getTimeSlotLabel(selectedTime)
+    : selectedTime;
 
   const techOptions: SelectOption[] = technicians.map((tech) => ({
     value: tech.id,
@@ -438,6 +437,9 @@ export function CalendlyBooking() {
                 setTechnicianId(val);
                 setPendingTime(null);
                 setSelectedTime(null);
+                if (step === "details") {
+                  setStep("calendar");
+                }
               }}
             />
 

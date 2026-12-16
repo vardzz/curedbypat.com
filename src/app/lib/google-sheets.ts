@@ -1,6 +1,6 @@
 import crypto from "node:crypto";
 import { technicians } from "@/app/content/technicians";
-import { DAILY_TIME_SLOTS } from "@/app/lib/booking-slots";
+import { getTimeSlotsForTechnician } from "@/app/lib/booking-slots";
 
 export type SheetBookingRow = {
   referenceCode: string;
@@ -364,7 +364,9 @@ function computeClosedDatesForMonth(
     );
     if (
       allClosed ||
-      DAILY_TIME_SLOTS.every((slot) => closedTimes.includes(slot.value))
+      getTimeSlotsForTechnician(technicianId).every((slot) =>
+        closedTimes.includes(slot.value),
+      )
     ) {
       closedDates.push(dateStr);
     }

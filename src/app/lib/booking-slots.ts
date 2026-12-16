@@ -1,13 +1,48 @@
 export const STUDIO_TIMEZONE = "Asia/Manila";
 
-export const DAILY_TIME_SLOTS = [
-  { value: "10:00", label: "10:00 AM" },
-  { value: "11:30", label: "11:30 AM" },
+export type TimeSlot = {
+  value: string;
+  label: string;
+};
+
+const PAT_ALY_TIME_SLOTS: readonly TimeSlot[] = [
+  { value: "08:00", label: "8:00 AM" },
+  { value: "10:30", label: "10:30 AM" },
   { value: "13:00", label: "1:00 PM" },
-  { value: "14:30", label: "2:30 PM" },
-  { value: "16:00", label: "4:00 PM" },
-  { value: "17:30", label: "5:30 PM" },
-] as const;
+  { value: "15:00", label: "3:00 PM" },
+];
+
+const AIRA_TIME_SLOTS: readonly TimeSlot[] = [
+  { value: "08:00", label: "8:00 AM" },
+  { value: "12:00", label: "12:00 PM" },
+];
+
+export const TECHNICIAN_TIME_SLOTS: Record<string, readonly TimeSlot[]> = {
+  pat: PAT_ALY_TIME_SLOTS,
+  aly: PAT_ALY_TIME_SLOTS,
+  aira: AIRA_TIME_SLOTS,
+};
+
+export const ALL_TIME_SLOTS: readonly TimeSlot[] = [
+  { value: "08:00", label: "8:00 AM" },
+  { value: "10:30", label: "10:30 AM" },
+  { value: "12:00", label: "12:00 PM" },
+  { value: "13:00", label: "1:00 PM" },
+  { value: "15:00", label: "3:00 PM" },
+];
+
+export function getTimeSlotsForTechnician(
+  technicianId: string,
+): readonly TimeSlot[] {
+  return (
+    TECHNICIAN_TIME_SLOTS[technicianId.trim().toLowerCase()] ??
+    PAT_ALY_TIME_SLOTS
+  );
+}
+
+export function getTimeSlotLabel(timeValue: string): string {
+  return ALL_TIME_SLOTS.find((s) => s.value === timeValue)?.label ?? timeValue;
+}
 
 export function getManilaTodayString(): string {
   return new Intl.DateTimeFormat("en-CA", {

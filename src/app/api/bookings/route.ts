@@ -4,7 +4,7 @@ import { removalItems } from "@/app/content/removal";
 import { services } from "@/app/content/services";
 import { technicians } from "@/app/content/technicians";
 import {
-  DAILY_TIME_SLOTS,
+  getTimeSlotsForTechnician,
   isSlotInPastForToday,
 } from "@/app/lib/booking-slots";
 import { validateBookingDetails } from "@/app/lib/booking-validation";
@@ -70,18 +70,20 @@ export async function POST(request: Request) {
     );
   }
 
-  const validSlot = DAILY_TIME_SLOTS.some((s) => s.value === time);
-  if (!validSlot || isSlotInPastForToday(date, time)) {
-    return NextResponse.json(
-      { error: "Please select an available time slot." },
-      { status: 400 },
-    );
-  }
-
   const technician = technicians.find((t) => t.id === technicianId);
   if (!technician) {
     return NextResponse.json(
       { error: "Selected nailtech was not found." },
+      { status: 400 },
+    );
+  }
+
+  const validSlot = getTimeSlotsForTechnician(technician.id).some(
+    (s) => s.value === time,
+  );
+  if (!validSlot || isSlotInPastForToday(date, time)) {
+    return NextResponse.json(
+      { error: "Please select an available time slot." },
       { status: 400 },
     );
   }

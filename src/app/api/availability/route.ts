@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import {
-  DAILY_TIME_SLOTS,
+  getTimeSlotsForTechnician,
   isSlotInPastForToday,
 } from "@/app/lib/booking-slots";
 import {
@@ -31,7 +31,8 @@ export async function GET(request: Request) {
     const bookedSet = new Set(bookedTimes);
     const closedSet = new Set(closedTimes);
 
-    const slots = DAILY_TIME_SLOTS.map((slot) => ({
+    const techSlots = getTimeSlotsForTechnician(tech);
+    const slots = techSlots.map((slot) => ({
       value: slot.value,
       label: slot.label,
       available:
