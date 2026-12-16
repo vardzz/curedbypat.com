@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import {
+  AlertCircle,
   ArrowLeft,
   ArrowRight,
   CalendarDays,
@@ -15,6 +16,7 @@ import {
   Globe,
   Loader2,
   MapPin,
+  X,
 } from "lucide-react";
 import {
   BookingConfirmationModal,
@@ -151,6 +153,12 @@ export function CalendlyBooking() {
   const [fieldErrors, setFieldErrors] = useState<BookingFieldErrors>({});
   const [submitting, setSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [toastError, setToastError] = useState<{
+    id: number;
+    title: string;
+    message: string;
+    isSlotConflict: boolean;
+  } | null>(null);
   const [confirmed, setConfirmed] = useState<ConfirmedBooking | null>(null);
   const [modalBooking, setModalBooking] =
     useState<ConfirmedBookingDetails | null>(null);
@@ -324,6 +332,7 @@ export function CalendlyBooking() {
     setFieldErrors({});
     setSubmitting(true);
     setErrorMessage(null);
+    setToastError(null);
 
     try {
       const res = await fetch("/api/bookings", {
@@ -347,7 +356,20 @@ export function CalendlyBooking() {
 
       const data = (await res.json()) as ConfirmedBooking & { error?: string };
       if (!res.ok) {
-        setErrorMessage(data.error ?? "Unable to complete booking.");
+        const isConflict = res.status === 409;
+        if (isConflict) {
+          setFetchedKey("");
+        }
+        setToastError({
+          id: Date.now(),
+          title: isConflict ? "Schedule Unavailable" : "Booking Failed",
+          message:
+            data.error ??
+            (isConflict
+              ? "This schedule is no longer available because someone already booked it. Please pick another time."
+              : "Unable to complete your booking. Please try again."),
+          isSlotConflict: isConflict,
+        });
         return;
       }
 
@@ -359,7 +381,12 @@ export function CalendlyBooking() {
       });
       setStep("confirmed");
     } catch {
-      setErrorMessage("Network error while saving your booking.");
+      setToastError({
+        id: Date.now(),
+        title: "Connection Error",
+        message: "Network error while saving your booking. Please try again.",
+        isSlotConflict: false,
+      });
     } finally {
       setSubmitting(false);
     }
@@ -1098,6 +1125,59 @@ export function CalendlyBooking() {
           setStep("calendar");
         }}
       />
+
+      {toastError ? (
+        <div
+          key={toastError.id}
+          role="alertdialog"
+          aria-live="assertive"
+          aria-labelledby="booking-error-title"
+          aria-describedby="booking-error-desc"
+          className="animate-booking-shake fixed right-4 bottom-4 z-50 w-[calc(100vw-2rem)] max-w-sm rounded-2xl border border-[#8b1e24]/25 bg-[#faf6f0] p-4 text-[#2b1b12] shadow-[0_20px_50px_rgba(30,27,24,0.24)] sm:right-6 sm:bottom-6"
+        >
+          <div className="flex items-start gap-3">
+            <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#8b1e24]/10 text-[#8b1e24]">
+              <AlertCircle className="h-4 w-4" aria-hidden="true" />
+            </div>
+            <div className="min-w-0 flex-1">
+              <p
+                id="booking-error-title"
+                className="font-serif text-base font-semibold text-[#2b1b12]"
+              >
+                {toastError.title}
+              </p>
+              <p
+                id="booking-error-desc"
+                className="mt-1 text-xs leading-relaxed text-[#5c493a]"
+              >
+                {toastError.message}
+              </p>
+              {toastError.isSlotConflict ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setToastError(null);
+                    setPendingTime(null);
+                    setSelectedTime(null);
+                    setStep("calendar");
+                  }}
+                  className="mt-3 inline-flex min-h-[34px] items-center justify-center rounded-full bg-[#3a271c] px-4 text-xs font-semibold text-[#faf7f4] transition-colors hover:bg-[#4b3426]"
+                >
+                  Pick another time
+                </button>
+              ) : null}
+            </div>
+            <button
+              type="button"
+              onClick={() => setToastError(null)}
+              aria-label="Dismiss error message"
+              className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[#6b5747] transition-colors hover:bg-[#efe5d8] hover:text-[#2b1b12]"
+            >
+              <X className="h-4 w-4" aria-hidden="true" />
+            </button>
+          </div>
+        </div>
+      ) : null}
     </div>
   );
 }
