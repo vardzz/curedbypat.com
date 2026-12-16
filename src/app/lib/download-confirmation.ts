@@ -15,29 +15,39 @@ function drawRoundedRect(
   ctx.closePath();
 }
 
-function drawWrappedText(
+function measureWrappedLines(
   ctx: CanvasRenderingContext2D,
   text: string,
-  x: number,
-  y: number,
   maxWidth: number,
-  lineHeight: number,
-): number {
+): string[] {
   const words = text.split(/\s+/);
+  const lines: string[] = [];
   let line = "";
-  let currentY = y;
 
   for (const word of words) {
     const testLine = line ? `${line} ${word}` : word;
     if (ctx.measureText(testLine).width > maxWidth && line) {
-      ctx.fillText(line, x, currentY);
+      lines.push(line);
       line = word;
-      currentY += lineHeight;
     } else {
       line = testLine;
     }
   }
   if (line) {
+    lines.push(line);
+  }
+  return lines;
+}
+
+function drawLines(
+  ctx: CanvasRenderingContext2D,
+  lines: string[],
+  x: number,
+  y: number,
+  lineHeight: number,
+): number {
+  let currentY = y;
+  for (const line of lines) {
     ctx.fillText(line, x, currentY);
     currentY += lineHeight;
   }
@@ -57,23 +67,90 @@ function loadImage(src: string): Promise<HTMLImageElement | null> {
 export async function downloadBookingConfirmation(
   booking: ConfirmedBookingDetails,
 ): Promise<void> {
-  const width = 1080;
-  const height = 1540;
+  if (typeof document !== "undefined" && document.fonts?.ready) {
+    await document.fonts.ready;
+  }
+
+  // Mobile-first logical width (760px) rendered at 2x Retina (1520px)
+  // so text remains crisp and readable on phone screens without zooming.
+  const width = 760;
+  const scale = 2;
+  const padX = 44;
+  const cardX = padX;
+  const cardW = width - padX * 2;
+  const innerX = cardX + 28;
+  const innerW = cardW - 56;
+
+  // Measure dynamic card heights first using an offscreen context
+  const measureCanvas = document.createElement("canvas");
+  const mCtx = measureCanvas.getContext("2d");
+  if (!mCtx) return;
+
+  mCtx.font = '500 19px "DM Sans", Arial, sans-serif';
+  const addressLines = measureWrappedLines(
+    mCtx,
+    `Address: ${siteConfig.location ?? ""}`,
+    innerW,
+  );
+  const pinLines = measureWrappedLines(
+    mCtx,
+    "Angkas / Maps / Joyride: “Krabby’s Place.”  •  Grab: “Blk 36 Lot 5, Jubilation Enclave North”",
+    innerW,
+  );
+  const gateLines = measureWrappedLines(
+    mCtx,
+    "Bring a valid ID for village gate security. No tricycles inside; parking available with heads-up.",
+    innerW,
+  );
+
+  const studioLineH = 27;
+  const studioCardH =
+    66 +
+    addressLines.length * studioLineH +
+    10 +
+    pinLines.length * studioLineH +
+    10 +
+    gateLines.length * studioLineH +
+    24;
+
+  const rules = [
+    "1. Softgel & BIAB services only. Book or inform us ahead for removal.",
+    "2. Arrive 10 mins early. Late fees: 10 min (₱350) · 15 min (₱400) · 20 min (auto-cancel).",
+    "3. Message @curedbypat.x on Instagram with this pass & your nail inspo photo.",
+    "4. Come alone (no companions, kids, or pets) with clean, dry hands.",
+  ];
+  mCtx.font = '400 19px "DM Sans", Arial, sans-serif';
+  const ruleBlocks = rules.map((rule) => measureWrappedLines(mCtx, rule, innerW));
+  const ruleLineH = 26;
+  const remindersCardH =
+    66 +
+    ruleBlocks.reduce((acc, lines) => acc + lines.length * ruleLineH + 12, 0) +
+    14;
+
+  const passCardH = 382;
+  const headerBottomY = 264;
+  const passCardY = headerBottomY;
+  const studioCardY = passCardY + passCardH + 22;
+  const remindersCardY = studioCardY + studioCardH + 22;
+  const footerY = remindersCardY + remindersCardH + 54;
+  const height = footerY + 56;
+
   const canvas = document.createElement("canvas");
-  canvas.width = width;
-  canvas.height = height;
+  canvas.width = width * scale;
+  canvas.height = height * scale;
 
   const ctx = canvas.getContext("2d");
   if (!ctx) return;
+  ctx.scale(scale, scale);
 
   // Background
   ctx.fillStyle = "#FAF6F0";
   ctx.fillRect(0, 0, width, height);
 
-  // Outer subtle border
+  // Outer card frame
   ctx.strokeStyle = "rgba(43, 27, 18, 0.14)";
-  ctx.lineWidth = 2;
-  drawRoundedRect(ctx, 36, 36, width - 72, height - 72, 36);
+  ctx.lineWidth = 1.5;
+  drawRoundedRect(ctx, 20, 20, width - 40, height - 40, 28);
   ctx.stroke();
 
   // Logo badge
@@ -81,153 +158,200 @@ export async function downloadBookingConfirmation(
   if (logo) {
     ctx.save();
     ctx.beginPath();
-    ctx.arc(width / 2, 128, 48, 0, Math.PI * 2);
+    ctx.arc(width / 2, 82, 34, 0, Math.PI * 2);
     ctx.closePath();
     ctx.clip();
-    ctx.drawImage(logo, width / 2 - 48, 80, 96, 96);
+    ctx.drawImage(logo, width / 2 - 34, 48, 68, 68);
     ctx.restore();
   }
 
   // Brand name
   ctx.textAlign = "center";
   ctx.fillStyle = "#400000";
-  ctx.font = '700 22px "DM Sans", Arial, sans-serif';
-  ctx.fillText(siteConfig.name.toUpperCase(), width / 2, 212);
+  ctx.font = '700 18px "DM Sans", Arial, sans-serif';
+  ctx.fillText(siteConfig.name.toUpperCase(), width / 2, 144);
 
-  // Heading
+  // Script-style serif headline
   ctx.fillStyle = "#400000";
-  ctx.font = 'italic 600 44px Georgia, "Times New Roman", serif';
-  ctx.fillText("Your nail appointment is confirmed! ♡", width / 2, 274);
+  ctx.font = 'italic 600 34px Georgia, "Times New Roman", serif';
+  ctx.fillText("Your nail appointment is confirmed! ♡", width / 2, 194);
 
-  // Reference pill
-  const refText = `Reference: ${booking.referenceCode}`;
-  ctx.font = '600 22px "Courier New", monospace';
-  const refWidth = ctx.measureText(refText).width + 56;
+  // Confirmed subtitle
+  ctx.fillStyle = "#5C493A";
+  ctx.font = '400 17px "DM Sans", Arial, sans-serif';
+  ctx.fillText(
+    "Present this confirmation pass upon arrival at the studio.",
+    width / 2,
+    228,
+  );
+
+  // 1. Appointment Pass Card
   ctx.fillStyle = "#FFFFFF";
-  drawRoundedRect(ctx, (width - refWidth) / 2, 304, refWidth, 50, 25);
+  drawRoundedRect(ctx, cardX, passCardY, cardW, passCardH, 22);
   ctx.fill();
-  ctx.strokeStyle = "rgba(64, 0, 0, 0.22)";
+  ctx.strokeStyle = "rgba(43, 27, 18, 0.14)";
   ctx.lineWidth = 1.5;
   ctx.stroke();
 
-  ctx.fillStyle = "#400000";
-  ctx.fillText(refText, width / 2, 337);
+  // Pass Header Band
+  ctx.save();
+  drawRoundedRect(ctx, cardX, passCardY, cardW, 64, 22);
+  ctx.clip();
+  ctx.fillStyle = "#F5EFE6";
+  ctx.fillRect(cardX, passCardY, cardW, 64);
+  ctx.restore();
 
-  // Summary card
-  const cardX = 84;
-  const cardW = width - 168;
+  ctx.strokeStyle = "rgba(43, 27, 18, 0.1)";
+  ctx.beginPath();
+  ctx.moveTo(cardX, passCardY + 64);
+  ctx.lineTo(cardX + cardW, passCardY + 64);
+  ctx.stroke();
+
+  ctx.textAlign = "left";
+  ctx.fillStyle = "#400000";
+  ctx.font = '700 16px "DM Sans", Arial, sans-serif';
+  ctx.fillText("APPOINTMENT PASS", innerX, passCardY + 38);
+
+  // Reference pill in Pass Header
+  const refText = booking.referenceCode;
+  ctx.font = '700 18px "Courier New", monospace';
+  const refW = ctx.measureText(refText).width + 32;
+  const refX = cardX + cardW - 28 - refW;
+  const refY = passCardY + 14;
   ctx.fillStyle = "#FFFFFF";
-  drawRoundedRect(ctx, cardX, 386, cardW, 350, 24);
+  drawRoundedRect(ctx, refX, refY, refW, 36, 18);
+  ctx.fill();
+  ctx.strokeStyle = "rgba(64, 0, 0, 0.25)";
+  ctx.lineWidth = 1.25;
+  ctx.stroke();
+  ctx.textAlign = "center";
+  ctx.fillStyle = "#400000";
+  ctx.fillText(refText, refX + refW / 2, refY + 24);
+
+  // Highlighted Schedule Banner
+  const schedY = passCardY + 84;
+  ctx.fillStyle = "#FAF6F0";
+  drawRoundedRect(ctx, innerX, schedY, innerW, 64, 14);
+  ctx.fill();
+  ctx.strokeStyle = "rgba(43, 27, 18, 0.1)";
+  ctx.stroke();
+
+  ctx.textAlign = "left";
+  ctx.fillStyle = "#6B5747";
+  ctx.font = '600 15px "DM Sans", Arial, sans-serif';
+  ctx.fillText("DATE & TIME", innerX + 18, schedY + 24);
+
+  ctx.fillStyle = "#2B1B12";
+  ctx.font = '700 22px "DM Sans", Arial, sans-serif';
+  ctx.fillText(
+    `${booking.readableDate} · ${booking.timeLabel}`,
+    innerX + 18,
+    schedY + 50,
+  );
+
+  // Pass Detail Rows
+  const detailRows: Array<[string, string]> = [
+    ["Nailtech", booking.technicianName],
+    ["Service", booking.serviceName],
+    ["Removal", booking.removalLabel],
+  ];
+
+  let rowY = schedY + 104;
+  detailRows.forEach(([label, value], idx) => {
+    ctx.textAlign = "left";
+    ctx.fillStyle = "#6B5747";
+    ctx.font = '500 19px "DM Sans", Arial, sans-serif';
+    ctx.fillText(label, innerX, rowY);
+
+    ctx.textAlign = "right";
+    ctx.fillStyle = "#2B1B12";
+    ctx.font = '700 20px "DM Sans", Arial, sans-serif';
+    ctx.fillText(value, cardX + cardW - 28, rowY);
+
+    if (idx < detailRows.length - 1) {
+      ctx.strokeStyle = "rgba(43, 27, 18, 0.08)";
+      ctx.beginPath();
+      ctx.moveTo(innerX, rowY + 18);
+      ctx.lineTo(cardX + cardW - 28, rowY + 18);
+      ctx.stroke();
+    }
+    rowY += 48;
+  });
+
+  // Dashed divider + Estimated starting rate footer
+  const rateRowY = passCardY + passCardH - 58;
+  ctx.save();
+  ctx.setLineDash([6, 5]);
+  ctx.strokeStyle = "rgba(43, 27, 18, 0.18)";
+  ctx.beginPath();
+  ctx.moveTo(innerX, rateRowY);
+  ctx.lineTo(cardX + cardW - 28, rateRowY);
+  ctx.stroke();
+  ctx.restore();
+
+  ctx.textAlign = "left";
+  ctx.fillStyle = "#6B5747";
+  ctx.font = '600 18px "DM Sans", Arial, sans-serif';
+  ctx.fillText("Estimated starting rate", innerX, rateRowY + 36);
+
+  ctx.textAlign = "right";
+  ctx.fillStyle = "#400000";
+  ctx.font = '700 26px "DM Sans", Arial, sans-serif';
+  ctx.fillText(
+    formatPeso(booking.estimatedPrice),
+    cardX + cardW - 28,
+    rateRowY + 37,
+  );
+
+  // 2. Getting to our studio Card
+  ctx.fillStyle = "#FFFFFF";
+  drawRoundedRect(ctx, cardX, studioCardY, cardW, studioCardH, 22);
   ctx.fill();
   ctx.strokeStyle = "rgba(43, 27, 18, 0.12)";
   ctx.lineWidth = 1.5;
   ctx.stroke();
 
-  const rows: Array<[string, string, boolean?]> = [
-    ["Date & Time", `${booking.readableDate} · ${booking.timeLabel}`],
-    ["Nailtech", booking.technicianName],
-    ["Service", booking.serviceName],
-    ["Removal", booking.removalLabel],
-    ["Estimated starting rate", formatPeso(booking.estimatedPrice), true],
-  ];
+  ctx.textAlign = "left";
+  ctx.fillStyle = "#400000";
+  ctx.font = '700 16px "DM Sans", Arial, sans-serif';
+  ctx.fillText("GETTING TO OUR STUDIO", innerX, studioCardY + 38);
 
-  let rowY = 446;
-  rows.forEach(([label, value, highlight], idx) => {
-    ctx.textAlign = "left";
-    ctx.fillStyle = "#6B5747";
-    ctx.font = '500 22px "DM Sans", Arial, sans-serif';
-    ctx.fillText(label, cardX + 36, rowY);
+  ctx.fillStyle = "#2B1B12";
+  ctx.font = '500 19px "DM Sans", Arial, sans-serif';
+  let sy = drawLines(ctx, addressLines, innerX, studioCardY + 74, studioLineH);
+  sy += 10;
+  ctx.fillStyle = "#5C493A";
+  sy = drawLines(ctx, pinLines, innerX, sy, studioLineH);
+  sy += 10;
+  drawLines(ctx, gateLines, innerX, sy, studioLineH);
 
-    ctx.textAlign = "right";
-    ctx.fillStyle = highlight ? "#400000" : "#2B1B12";
-    ctx.font = highlight
-      ? '700 28px "DM Sans", Arial, sans-serif'
-      : '600 22px "DM Sans", Arial, sans-serif';
-    ctx.fillText(value, cardX + cardW - 36, rowY);
-
-    if (idx < rows.length - 1) {
-      ctx.strokeStyle = "rgba(43, 27, 18, 0.1)";
-      ctx.beginPath();
-      ctx.moveTo(cardX + 36, rowY + 24);
-      ctx.lineTo(cardX + cardW - 36, rowY + 24);
-      ctx.stroke();
-    }
-    rowY += 66;
-  });
-
-  // Getting to our studio
-  ctx.fillStyle = "#FFFFFF";
-  drawRoundedRect(ctx, cardX, 766, cardW, 270, 24);
+  // 3. Before your nail appointment Card
+  ctx.fillStyle = "#EFE5D8";
+  drawRoundedRect(ctx, cardX, remindersCardY, cardW, remindersCardH, 22);
   ctx.fill();
   ctx.strokeStyle = "rgba(43, 27, 18, 0.12)";
   ctx.stroke();
 
   ctx.textAlign = "left";
   ctx.fillStyle = "#400000";
-  ctx.font = '700 18px "DM Sans", Arial, sans-serif';
-  ctx.fillText("GETTING TO OUR STUDIO", cardX + 36, 814);
-
-  ctx.fillStyle = "#2B1B12";
-  ctx.font = '500 20px "DM Sans", Arial, sans-serif';
-  let yCursor = drawWrappedText(
-    ctx,
-    `Address: ${siteConfig.location ?? ""}`,
-    cardX + 36,
-    854,
-    cardW - 72,
-    28,
-  );
-  ctx.fillStyle = "#5C493A";
-  yCursor = drawWrappedText(
-    ctx,
-    "Angkas / Google Maps / Joyride: “Krabby’s Place.”  |  Grab: “Blk 36 Lot 5, Jubilation Enclave North”",
-    cardX + 36,
-    yCursor + 8,
-    cardW - 72,
-    28,
-  );
-  drawWrappedText(
-    ctx,
-    "Bring a valid ID for village gate security. No tricycles inside the subdivision; parking available with advance heads-up.",
-    cardX + 36,
-    yCursor + 8,
-    cardW - 72,
-    28,
-  );
-
-  // Studio reminders
-  ctx.fillStyle = "#EFE5D8";
-  drawRoundedRect(ctx, cardX, 1064, cardW, 340, 24);
-  ctx.fill();
-  ctx.strokeStyle = "rgba(43, 27, 18, 0.12)";
-  ctx.stroke();
-
-  ctx.fillStyle = "#400000";
-  ctx.font = '700 18px "DM Sans", Arial, sans-serif';
-  ctx.fillText("BEFORE YOUR NAIL APPOINTMENT", cardX + 36, 1112);
+  ctx.font = '700 16px "DM Sans", Arial, sans-serif';
+  ctx.fillText("BEFORE YOUR NAIL APPOINTMENT", innerX, remindersCardY + 38);
 
   ctx.fillStyle = "#2B1B12";
   ctx.font = '400 19px "DM Sans", Arial, sans-serif';
-  const rules = [
-    "1. Softgel & BIAB services only. Book or inform us in advance for removal.",
-    "2. Arrive 10 mins early. Late fees: 10 min (₱350) · 15 min (₱400) · 20 min (auto-cancel).",
-    "3. Send your nail inspiration photo ahead of time for custom quotes.",
-    "4. Come alone, please (no companions, children, or pets). Clean, dry hands.",
-  ];
-  let ruleY = 1152;
-  for (const rule of rules) {
-    ruleY =
-      drawWrappedText(ctx, rule, cardX + 36, ruleY, cardW - 72, 26) + 12;
+  let ry = remindersCardY + 74;
+  for (const lines of ruleBlocks) {
+    ry = drawLines(ctx, lines, innerX, ry, ruleLineH) + 12;
   }
 
   // Footer sign-off
   ctx.textAlign = "center";
   ctx.fillStyle = "#400000";
-  ctx.font = 'italic 500 26px Georgia, "Times New Roman", serif';
+  ctx.font = 'italic 500 22px Georgia, "Times New Roman", serif';
   ctx.fillText(
     "Thank you for choosing Cured by Pat. See you soon, babe! ♡",
     width / 2,
-    1462,
+    footerY,
   );
 
   const blob = await new Promise<Blob | null>((resolve) =>
