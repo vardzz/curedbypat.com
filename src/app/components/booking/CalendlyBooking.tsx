@@ -421,10 +421,7 @@ export function CalendlyBooking() {
       {/* Left Calendly Info & Service Sidebar */}
       <aside className="flex flex-col justify-between gap-4 rounded-t-3xl border-b border-[#2b1b12]/12 bg-[#efe5d8]/65 p-5 sm:p-6 lg:col-span-4 lg:rounded-l-3xl lg:rounded-tr-none lg:border-r lg:border-b-0 lg:p-7">
         <div className="space-y-4">
-          <div className="space-y-1">
-            <p className="text-[11px] font-semibold tracking-[0.2em] text-[#6b5747] uppercase">
-              Appointment Booking
-            </p>
+          <div className="flex items-center gap-3">
             <h1 className="sr-only">{siteConfig.name}</h1>
             <Image
               src="/official-logo.png"
@@ -432,8 +429,11 @@ export function CalendlyBooking() {
               width={512}
               height={512}
               quality={100}
-              className="h-10 w-auto object-contain sm:h-12"
+              className="h-10 w-auto shrink-0 object-contain sm:h-12"
             />
+            <p className="text-[11px] font-semibold tracking-[0.2em] text-[#6b5747] uppercase">
+              Appointment Booking
+            </p>
           </div>
 
           <div className="space-y-1.5 border-y border-[#2b1b12]/12 py-3 text-xs text-[#5c493a]">
@@ -528,10 +528,7 @@ export function CalendlyBooking() {
 
         {step === "calendar" ? (
           <div>
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <h2 className="font-serif text-2xl font-medium text-[#2b1b12] sm:text-3xl">
-                Select a Date &amp; Time
-              </h2>
+            <div className="space-y-3">
               <Link
                 href="/"
                 className="bg-surface inline-flex min-h-[38px] items-center gap-1.5 rounded-full border border-[#2b1b12]/15 px-3.5 py-1.5 text-xs font-medium text-[#5c493a] shadow-xs transition-colors hover:bg-[#efe5d8] hover:text-[#2b1b12]"
@@ -539,6 +536,9 @@ export function CalendlyBooking() {
                 <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Back to studio</span>
               </Link>
+              <h2 className="font-serif text-2xl font-medium text-[#2b1b12] sm:text-3xl">
+                Select a Date &amp; Time
+              </h2>
             </div>
 
             <div className="mt-6 grid grid-cols-1 gap-8 md:grid-cols-12">
