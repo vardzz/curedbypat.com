@@ -12,24 +12,48 @@ import { siteConfig } from "@/app/content/site";
 export function Navbar() {
   const pathname = usePathname();
   const [isLightBg, setIsLightBg] = useState(false);
+  const [activeSection, setActiveSection] = useState<string | null>(() =>
+    pathname === "/" ? "hero" : null,
+  );
 
   useEffect(() => {
-    const updateContrast = () => {
+    const sectionIds = [
+      "hero",
+      ...siteConfig.nav.map((item) => item.href.replace(/^\/?#/, "")),
+    ];
+
+    const updateNavState = () => {
       const hero = document.getElementById("hero");
       if (!hero) {
         setIsLightBg(true);
+        setActiveSection(null);
         return;
       }
       const rect = hero.getBoundingClientRect();
       setIsLightBg(rect.bottom <= 64);
+
+      if (pathname !== "/") {
+        setActiveSection(null);
+        return;
+      }
+
+      const triggerY = 140;
+      let current = "hero";
+      for (const id of sectionIds) {
+        const el = document.getElementById(id);
+        if (el && el.getBoundingClientRect().top <= triggerY) {
+          current = id;
+        }
+      }
+      setActiveSection(current);
     };
 
-    updateContrast();
-    window.addEventListener("scroll", updateContrast, { passive: true });
-    window.addEventListener("resize", updateContrast, { passive: true });
+    updateNavState();
+    window.addEventListener("scroll", updateNavState, { passive: true });
+    window.addEventListener("resize", updateNavState, { passive: true });
     return () => {
-      window.removeEventListener("scroll", updateContrast);
-      window.removeEventListener("resize", updateContrast);
+      window.removeEventListener("scroll", updateNavState);
+      window.removeEventListener("resize", updateNavState);
     };
   }, [pathname]);
 
@@ -58,7 +82,7 @@ export function Navbar() {
                 <Link
                   href="/"
                   className={`pb-0.5 text-sm font-medium transition-colors duration-300 ${
-                    pathname === "/"
+                    activeSection === "hero"
                       ? isLightBg
                         ? "border-ink/80 text-ink border-b"
                         : "border-b border-[#faf7f4]/80 text-[#faf7f4]"
@@ -70,20 +94,28 @@ export function Navbar() {
                   Home
                 </Link>
               </li>
-              {siteConfig.nav.map((item) => (
-                <li key={item.href}>
-                  <Link
-                    href={item.href}
-                    className={`text-sm font-medium transition-colors duration-300 ${
-                      isLightBg
-                        ? "text-ink-muted hover:text-ink"
-                        : "text-[#faf7f4]/80 hover:text-[#faf7f4]"
-                    }`}
-                  >
-                    {item.label}
-                  </Link>
-                </li>
-              ))}
+              {siteConfig.nav.map((item) => {
+                const sectionId = item.href.replace(/^\/?#/, "");
+                const isActive = activeSection === sectionId;
+                return (
+                  <li key={item.href}>
+                    <Link
+                      href={item.href}
+                      className={`pb-0.5 text-sm font-medium transition-colors duration-300 ${
+                        isActive
+                          ? isLightBg
+                            ? "border-ink/80 text-ink border-b"
+                            : "border-b border-[#faf7f4]/80 text-[#faf7f4]"
+                          : isLightBg
+                            ? "text-ink-muted hover:text-ink"
+                            : "text-[#faf7f4]/80 hover:text-[#faf7f4]"
+                      }`}
+                    >
+                      {item.label}
+                    </Link>
+                  </li>
+                );
+              })}
             </ul>
           </nav>
 
