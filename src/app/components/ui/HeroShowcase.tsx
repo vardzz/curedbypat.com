@@ -52,7 +52,7 @@ export function HeroShowcase() {
                 aria-hidden="true"
                 className="absolute inset-0 bg-gradient-to-t from-[#1e1b18]/85 via-[#1e1b18]/15 to-transparent"
               />
-              <figcaption className="absolute inset-x-2 bottom-3 truncate font-serif text-[11px] font-medium whitespace-nowrap text-[#faf7f4] sm:inset-x-2.5 sm:text-xs xl:text-[13px]">
+              <figcaption className="absolute inset-x-2 bottom-3 font-serif text-[10.5px] font-medium tracking-[-0.01em] whitespace-nowrap text-[#faf7f4] sm:inset-x-2 sm:text-[11px] xl:text-[12.5px]">
                 {item.label}
               </figcaption>
             </figure>
