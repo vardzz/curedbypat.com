@@ -33,7 +33,7 @@ export function Technicians() {
           </p>
         </div>
 
-        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
           {technicians.map((technician) => (
             <TechnicianCard key={technician.id} technician={technician} />
           ))}
