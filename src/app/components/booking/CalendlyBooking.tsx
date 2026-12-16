@@ -102,7 +102,20 @@ export function CalendlyBooking() {
   const [pendingTime, setPendingTime] = useState<string | null>(null);
 
   const [technicianId, setTechnicianId] = useState(defaultTechId);
+  const [prevTechParam, setPrevTechParam] = useState(initialTechParam);
   const [serviceId, setServiceId] = useState(services[0]?.id ?? "");
+
+  if (initialTechParam !== prevTechParam) {
+    setPrevTechParam(initialTechParam);
+    if (
+      initialTechParam &&
+      technicians.some((t) => t.id === initialTechParam)
+    ) {
+      setTechnicianId(initialTechParam);
+      setPendingTime(null);
+      setSelectedTime(null);
+    }
+  }
   const [removalId, setRemovalId] = useState("none");
 
   const [step, setStep] = useState<"calendar" | "details" | "confirmed">(
