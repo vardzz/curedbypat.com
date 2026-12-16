@@ -480,7 +480,7 @@ export async function getAvailabilityData(
 
 export async function appendBookingToSheet(
   booking: SheetBookingRow,
-): Promise<void> {
+): Promise<{ conflict: boolean }> {
   const config = getSheetsConfig();
   if (!config) {
     throw new Error(
@@ -558,4 +558,70 @@ export async function appendBookingToSheet(
     const text = await res.text();
     throw new Error(`Google Sheets append failed (${res.status}): ${text}`);
   }
+
+  // Post-write verification to guard against simultaneous booking races:
+  // re-read Bookings!A:Q and confirm our referenceCode is the first active row for this slot.
+  const verifyRes = await fetch(
+    `https://sheets.googleapis.com/v4/spreadsheets/${config.sheetId}/values/${encodeURIComponent(SHEET_RANGE)}`,
+    {
+      headers: { Authorization: `Bearer ${token}` },
+      cache: "no-store",
+    },
+  );
+
+  if (!verifyRes.ok) {
+    return { conflict: false };
+  }
+
+  const verifyData = (await verifyRes.json()) as { values?: string[][] };
+  const allRows = verifyData.values ?? [];
+
+  let ourRowNumber: number | null = null;
+  let firstWinnerRef: string | null = null;
+
+  for (let i = 1; i < allRows.length; i++) {
+    const row = allRows[i];
+    const ref = (row[0] ?? "").trim();
+    const status = (row[2] ?? "").trim().toLowerCase();
+    const rowDate = normalizeSheetDate(row[3] ?? "");
+    const rowTime = normalizeSheetTime(row[4] ?? "");
+    const rowTechId = (row[5] ?? "").trim().toLowerCase();
+
+    if (ref === booking.referenceCode) {
+      ourRowNumber = i + 1;
+    }
+
+    if (
+      rowDate === booking.date &&
+      rowTime === booking.time &&
+      rowTechId === booking.technicianId.toLowerCase() &&
+      status !== "cancelled" &&
+      status !== "declined"
+    ) {
+      if (!firstWinnerRef) {
+        firstWinnerRef = ref;
+      }
+    }
+  }
+
+  // Overwritten on the same row by a concurrent request
+  if (!ourRowNumber) {
+    return { conflict: true };
+  }
+
+  // Another booking landed earlier for the same slot — clear our duplicate row
+  if (firstWinnerRef && firstWinnerRef !== booking.referenceCode) {
+    const clearRange = `Bookings!A${ourRowNumber}:Q${ourRowNumber}`;
+    await fetch(
+      `https://sheets.googleapis.com/v4/spreadsheets/${config.sheetId}/values/${encodeURIComponent(clearRange)}:clear`,
+      {
+        method: "POST",
+        headers: { Authorization: `Bearer ${token}` },
+        cache: "no-store",
+      },
+    ).catch(() => undefined);
+    return { conflict: true };
+  }
+
+  return { conflict: false };
 }
