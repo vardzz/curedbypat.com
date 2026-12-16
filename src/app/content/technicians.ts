@@ -39,17 +39,4 @@ export const technicians: Technician[] = [
     ],
     startingPrice: 800,
   },
-  {
-    id: "anna",
-    name: "Miss Anna",
-    title: "INTRODUCTORY RATE",
-    photo: "/gallery/d19024f4.webp",
-    specialties: [
-      "Clean Russian Manicure",
-      "Plain and Minimalist Sets",
-      "Simple and Elegant Nail Designs",
-    ],
-    startingPrice: 699,
-    priceLabel: "Introductory rate",
-  },
 ];
