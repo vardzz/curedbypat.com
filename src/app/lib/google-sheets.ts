@@ -559,6 +559,10 @@ export async function appendBookingToSheet(
     throw new Error(`Google Sheets append failed (${res.status}): ${text}`);
   }
 
+  // Wait briefly so any overlapping concurrent PUT to the same row settles
+  // before re-reading Bookings!A:Q to confirm which booking survived.
+  await new Promise((resolve) => setTimeout(resolve, 400));
+
   // Post-write verification to guard against simultaneous booking races:
   // re-read Bookings!A:Q and confirm our referenceCode is the first active row for this slot.
   const verifyRes = await fetch(
