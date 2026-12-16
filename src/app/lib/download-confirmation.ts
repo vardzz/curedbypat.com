@@ -154,7 +154,7 @@ export async function downloadBookingConfirmation(
   ctx.stroke();
 
   // Logo badge
-  const logo = await loadImage("/brand/logo-badge.webp");
+  const logo = await loadImage("/official-logo.png");
   if (logo) {
     ctx.save();
     ctx.beginPath();

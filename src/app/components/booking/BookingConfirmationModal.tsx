@@ -110,7 +110,7 @@ export function BookingConfirmationModal({
           <div className="bg-surface flex items-center justify-between border-b border-[#2b1b12]/10 px-5 py-3 sm:px-7">
             <div className="flex items-center gap-2.5">
               <Image
-                src="/brand/logo-badge.webp"
+                src="/official-logo.png"
                 alt="Cured by Pat logo"
                 width={32}
                 height={32}
