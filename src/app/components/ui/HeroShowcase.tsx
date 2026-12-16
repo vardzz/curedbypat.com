@@ -70,7 +70,7 @@ export function HeroShowcase() {
 
           <h1
             id="hero-heading"
-            className="font-script text-6xl leading-[1.08] font-normal text-[#faf7f4] sm:text-7xl xl:text-[4.75rem]"
+            className="font-script whitespace-nowrap text-5xl leading-[1.08] font-normal text-[#faf7f4] sm:text-6xl lg:text-[3.5rem] xl:text-[4rem]"
           >
             Cured by Pat
           </h1>
