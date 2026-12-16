@@ -9,7 +9,7 @@ export function Removal() {
     <section
       id="removal"
       aria-labelledby="removal-heading"
-      className="border-t border-[#2b1b12]/10 bg-[#faf6f0] py-16 md:py-24"
+      className="bg-[#faf6f0] py-16 md:py-24"
     >
       <Container className="space-y-10">
         <div className="max-w-2xl space-y-3">

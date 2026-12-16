@@ -6,7 +6,7 @@ export function Notes() {
     <section
       id="notes"
       aria-labelledby="notes-heading"
-      className="border-t border-[#2b1b12]/10 bg-[#faf6f0] py-16 md:py-24"
+      className="bg-[#faf6f0] py-16 md:py-24"
     >
       <Container>
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-12">

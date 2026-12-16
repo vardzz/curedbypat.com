@@ -11,7 +11,7 @@ export function Gallery() {
     <section
       id="gallery"
       aria-labelledby="gallery-heading"
-      className="border-t border-[#2b1b12]/10 bg-[#faf6f0] py-16 md:py-24"
+      className="bg-[#faf6f0] py-16 md:py-24"
     >
       <Container className="mb-10">
         <div className="mx-auto max-w-xl text-center">

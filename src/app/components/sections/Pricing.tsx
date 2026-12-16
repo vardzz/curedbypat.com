@@ -9,7 +9,7 @@ export function Pricing() {
     <section
       id="pricing"
       aria-labelledby="pricing-heading"
-      className="relative border-t border-[#2b1b12]/10 bg-[#faf6f0] py-16 md:py-24"
+      className="relative bg-[#faf6f0] py-16 md:py-24"
     >
       <Container>
         <div className="bg-surface mx-auto max-w-4xl rounded-3xl border border-[#2b1b12]/12 px-5 py-12 text-[#2b1b12] shadow-[0_12px_36px_rgba(43,27,18,0.06)] sm:px-10 sm:py-16">

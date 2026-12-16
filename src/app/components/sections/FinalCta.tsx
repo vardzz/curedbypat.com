@@ -11,7 +11,7 @@ export function FinalCta() {
     <section
       id="book"
       aria-labelledby="final-cta-heading"
-      className="border-t border-[#2b1b12]/10 bg-[#faf6f0] py-16 md:py-24"
+      className="bg-[#faf6f0] py-16 md:py-24"
     >
       <Container>
         <div className="bg-surface mx-auto flex max-w-3xl flex-col items-center rounded-3xl border border-[#2b1b12]/12 px-6 py-12 text-center text-[#2b1b12] shadow-[0_12px_36px_rgba(43,27,18,0.06)] sm:px-12 sm:py-16">

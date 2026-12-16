@@ -10,7 +10,7 @@ export function CustomDesigns() {
     <section
       id="custom-designs"
       aria-labelledby="custom-designs-heading"
-      className="border-t border-[#2b1b12]/10 bg-[#faf6f0] py-16 md:py-24"
+      className="bg-[#faf6f0] py-16 md:py-24"
     >
       <Container>
         {/* Beacons-inspired 50/50 split editorial card */}
