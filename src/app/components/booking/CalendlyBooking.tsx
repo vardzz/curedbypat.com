@@ -405,10 +405,6 @@ export function CalendlyBooking() {
   const serviceOptions: SelectOption[] = services.map((service) => ({
     value: service.id,
     label: service.name,
-    hint:
-      service.startingPrice !== undefined
-        ? formatPeso(service.startingPrice)
-        : "Quoted",
   }));
 
   const removalOptions: SelectOption[] = [
