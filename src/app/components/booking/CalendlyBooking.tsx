@@ -26,6 +26,7 @@ import {
   CustomSelect,
   type SelectOption,
 } from "@/app/components/ui/CustomSelect";
+import { DateOfBirthPicker } from "@/app/components/ui/DateOfBirthPicker";
 import { removalItems } from "@/app/content/removal";
 import { services } from "@/app/content/services";
 import { siteConfig } from "@/app/content/site";
@@ -945,30 +946,17 @@ export function CalendlyBooking() {
                 >
                   Date of Birth *
                 </label>
-                <input
+                <DateOfBirthPicker
                   id="customer-dob"
-                  type="date"
-                  required
                   value={dateOfBirth}
-                  onChange={(e) =>
-                    handleFieldChange(
-                      "dateOfBirth",
-                      e.target.value,
-                      setDateOfBirth,
-                    )
+                  onChange={(val) =>
+                    handleFieldChange("dateOfBirth", val, setDateOfBirth)
                   }
-                  onBlur={(e) =>
-                    handleFieldBlur("dateOfBirth", e.target.value)
-                  }
-                  aria-invalid={Boolean(fieldErrors.dateOfBirth)}
-                  aria-describedby={
+                  onBlur={() => handleFieldBlur("dateOfBirth", dateOfBirth)}
+                  hasError={Boolean(fieldErrors.dateOfBirth)}
+                  describedBy={
                     fieldErrors.dateOfBirth ? "customer-dob-error" : undefined
                   }
-                  className={`bg-surface mt-1.5 w-full rounded-xl border px-3.5 py-2.5 text-sm text-[#2b1b12] ${
-                    fieldErrors.dateOfBirth
-                      ? "border-red-700 focus:border-red-700"
-                      : "border-[#2b1b12]/15"
-                  }`}
                 />
                 {fieldErrors.dateOfBirth ? (
                   <p
