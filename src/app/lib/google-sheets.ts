@@ -1,4 +1,6 @@
 import crypto from "node:crypto";
+import { technicians } from "@/app/content/technicians";
+import { DAILY_TIME_SLOTS } from "@/app/lib/booking-slots";
 
 export type SheetBookingRow = {
   referenceCode: string;
@@ -24,6 +26,8 @@ const SHEETS_SCOPE = "https://www.googleapis.com/auth/spreadsheets";
 const TOKEN_URL = "https://oauth2.googleapis.com/token";
 const SHEET_RANGE = "Bookings!A:Q";
 const BLOCKED_CLIENTS_RANGE = "BlockedClients!A:F";
+const CLOSED_DATES_RANGE = "ClosedDates!A:F";
+const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
 function extractSheetId(raw: string): string {
   const match = raw.match(/\/spreadsheets\/d\/([a-zA-Z0-9-_]+)/);
@@ -215,6 +219,31 @@ export async function isClientBlocked(client: {
   return false;
 }
 
+function extractBookedTimesFromRows(
+  rows: string[][],
+  date: string,
+  technicianId: string,
+): string[] {
+  const booked: string[] = [];
+  for (const row of rows.slice(1)) {
+    const status = (row[2] ?? "").trim().toLowerCase();
+    const rowDate = normalizeSheetDate(row[3] ?? "");
+    const rowTime = normalizeSheetTime(row[4] ?? "");
+    const rowTechId = (row[5] ?? "").trim().toLowerCase();
+
+    if (
+      rowDate === date &&
+      rowTechId === technicianId.toLowerCase() &&
+      status !== "cancelled" &&
+      status !== "declined" &&
+      rowTime
+    ) {
+      booked.push(rowTime);
+    }
+  }
+  return booked;
+}
+
 export async function getBookedSlotsForDate(
   date: string,
   technicianId: string,
@@ -238,28 +267,215 @@ export async function getBookedSlotsForDate(
   }
 
   const data = (await res.json()) as { values?: string[][] };
-  const rows = data.values ?? [];
+  return extractBookedTimesFromRows(data.values ?? [], date, technicianId);
+}
 
-  // Skip header row (index 0) and match active bookings on date + technician
-  const booked: string[] = [];
+type ClosedDateRule = {
+  startDate: string;
+  endDate: string;
+  timeSlot: string;
+  technician: string;
+};
+
+function normalizeClosedTimeSlot(raw: string): string {
+  const trimmed = raw.trim();
+  if (!trimmed || trimmed.toUpperCase() === "ALL") {
+    return "ALL";
+  }
+  return normalizeSheetTime(trimmed);
+}
+
+function doesRuleMatchTech(ruleTech: string, technicianId: string): boolean {
+  const norm = ruleTech.trim().toLowerCase();
+  if (!norm || norm === "all") return true;
+  if (norm === technicianId.toLowerCase()) return true;
+
+  const tech = technicians.find(
+    (t) => t.id.toLowerCase() === technicianId.toLowerCase(),
+  );
+  return tech ? tech.name.toLowerCase() === norm : false;
+}
+
+function parseClosedDateRules(rows: string[][]): ClosedDateRule[] {
+  const rules: ClosedDateRule[] = [];
   for (const row of rows.slice(1)) {
-    const status = (row[2] ?? "").trim().toLowerCase();
-    const rowDate = normalizeSheetDate(row[3] ?? "");
-    const rowTime = normalizeSheetTime(row[4] ?? "");
-    const rowTechId = (row[5] ?? "").trim().toLowerCase();
+    if (!isRowActive(row[5])) continue;
 
+    const startDate = normalizeSheetDate(row[0] ?? "");
+    if (!ISO_DATE_RE.test(startDate)) continue;
+
+    const parsedEnd = normalizeSheetDate(row[1] ?? "");
+    const endDate = ISO_DATE_RE.test(parsedEnd) ? parsedEnd : startDate;
+
+    rules.push({
+      startDate,
+      endDate: endDate < startDate ? startDate : endDate,
+      timeSlot: normalizeClosedTimeSlot(row[2] ?? ""),
+      technician: (row[3] ?? "").trim() || "ALL",
+    });
+  }
+  return rules;
+}
+
+function evaluateClosedDate(
+  rules: ClosedDateRule[],
+  date: string,
+  technicianId: string,
+): { allClosed: boolean; closedTimes: string[] } {
+  let allClosed = false;
+  const closedTimes = new Set<string>();
+
+  for (const rule of rules) {
+    if (date < rule.startDate || date > rule.endDate) continue;
+    if (!doesRuleMatchTech(rule.technician, technicianId)) continue;
+
+    if (rule.timeSlot === "ALL") {
+      allClosed = true;
+      break;
+    }
+    closedTimes.add(rule.timeSlot);
+  }
+
+  return {
+    allClosed,
+    closedTimes: Array.from(closedTimes),
+  };
+}
+
+function computeClosedDatesForMonth(
+  rules: ClosedDateRule[],
+  month: string,
+  technicianId: string,
+): string[] {
+  const [yearStr, monthStr] = month.split("-");
+  const year = Number(yearStr);
+  const monthNum = Number(monthStr);
+  if (!year || !monthNum) return [];
+
+  const daysInMonth = new Date(Date.UTC(year, monthNum, 0)).getUTCDate();
+  const closedDates: string[] = [];
+
+  for (let day = 1; day <= daysInMonth; day++) {
+    const dateStr = `${yearStr}-${monthStr}-${String(day).padStart(2, "0")}`;
+    const { allClosed, closedTimes } = evaluateClosedDate(
+      rules,
+      dateStr,
+      technicianId,
+    );
     if (
-      rowDate === date &&
-      rowTechId === technicianId.toLowerCase() &&
-      status !== "cancelled" &&
-      status !== "declined" &&
-      rowTime
+      allClosed ||
+      DAILY_TIME_SLOTS.every((slot) => closedTimes.includes(slot.value))
     ) {
-      booked.push(rowTime);
+      closedDates.push(dateStr);
     }
   }
 
-  return booked;
+  return closedDates;
+}
+
+export async function getClosedSlotsForDate(
+  date: string,
+  technicianId: string,
+): Promise<{ allClosed: boolean; closedTimes: string[] }> {
+  const config = getSheetsConfig();
+  if (!config) {
+    return { allClosed: false, closedTimes: [] };
+  }
+
+  const token = await getAccessToken(config.clientEmail, config.privateKey);
+  const url = `https://sheets.googleapis.com/v4/spreadsheets/${config.sheetId}/values/${encodeURIComponent(CLOSED_DATES_RANGE)}`;
+
+  const res = await fetch(url, {
+    headers: { Authorization: `Bearer ${token}` },
+    cache: "no-store",
+  });
+
+  if (!res.ok) {
+    const text = await res.text();
+    if (res.status === 400 && text.includes("Unable to parse range")) {
+      return { allClosed: false, closedTimes: [] };
+    }
+    throw new Error(`Google Sheets closed-dates read failed (${res.status}): ${text}`);
+  }
+
+  const data = (await res.json()) as { values?: string[][] };
+  const rules = parseClosedDateRules(data.values ?? []);
+  return evaluateClosedDate(rules, date, technicianId);
+}
+
+export async function getAvailabilityData(
+  date: string,
+  technicianId: string,
+  month?: string,
+): Promise<{
+  bookedTimes: string[];
+  allClosed: boolean;
+  closedTimes: string[];
+  closedDates: string[];
+}> {
+  const config = getSheetsConfig();
+  if (!config) {
+    return {
+      bookedTimes: [],
+      allClosed: false,
+      closedTimes: [],
+      closedDates: [],
+    };
+  }
+
+  const token = await getAccessToken(config.clientEmail, config.privateKey);
+  const batchUrl = `https://sheets.googleapis.com/v4/spreadsheets/${config.sheetId}/values:batchGet?ranges=${encodeURIComponent(SHEET_RANGE)}&ranges=${encodeURIComponent(CLOSED_DATES_RANGE)}`;
+
+  const res = await fetch(batchUrl, {
+    headers: { Authorization: `Bearer ${token}` },
+    cache: "no-store",
+  });
+
+  let bookingRows: string[][] = [];
+  let closedRows: string[][] = [];
+
+  if (res.ok) {
+    const data = (await res.json()) as {
+      valueRanges?: Array<{ values?: string[][] }>;
+    };
+    bookingRows = data.valueRanges?.[0]?.values ?? [];
+    closedRows = data.valueRanges?.[1]?.values ?? [];
+  } else {
+    const text = await res.text();
+    if (res.status === 400 && text.includes("Unable to parse range")) {
+      // ClosedDates tab does not exist yet — fall back to reading Bookings only.
+      const bookedTimes = await getBookedSlotsForDate(date, technicianId);
+      return {
+        bookedTimes,
+        allClosed: false,
+        closedTimes: [],
+        closedDates: [],
+      };
+    }
+    throw new Error(`Google Sheets batch availability read failed (${res.status}): ${text}`);
+  }
+
+  const bookedTimes = extractBookedTimesFromRows(
+    bookingRows,
+    date,
+    technicianId,
+  );
+  const rules = parseClosedDateRules(closedRows);
+  const { allClosed, closedTimes } = evaluateClosedDate(
+    rules,
+    date,
+    technicianId,
+  );
+  const closedDates = month
+    ? computeClosedDatesForMonth(rules, month, technicianId)
+    : [];
+
+  return {
+    bookedTimes,
+    allClosed,
+    closedTimes,
+    closedDates,
+  };
 }
 
 export async function appendBookingToSheet(
