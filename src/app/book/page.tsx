@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 
 export default function BookPage() {
   return (
-    <main className="min-h-dvh bg-[#3a271c] bg-[url('/brand/gingham.webp')] bg-[length:280px_auto] pt-24 pb-16 sm:pt-28 sm:pb-24">
+    <main className="min-h-dvh bg-[#3a271c] pt-24 pb-16 sm:pt-28 sm:pb-24">
       <Container className="space-y-6">
         <Link
           href="/"
