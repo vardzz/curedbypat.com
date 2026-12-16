@@ -176,7 +176,7 @@ export async function POST(request: Request) {
     const estimatedPrice = basePrice + (removal?.price ?? 0);
     const referenceCode = createReferenceCode();
 
-    await appendBookingToSheet({
+    const { conflict } = await appendBookingToSheet({
       referenceCode,
       createdAt: new Date().toISOString(),
       status: "pending",
@@ -195,6 +195,16 @@ export async function POST(request: Request) {
       phone,
       notes,
     });
+
+    if (conflict) {
+      return NextResponse.json(
+        {
+          error:
+            "That time slot was just booked by another client. Please pick another time or nailtech.",
+        },
+        { status: 409 },
+      );
+    }
 
     return NextResponse.json(
       {
