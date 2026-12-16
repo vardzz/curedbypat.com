@@ -339,8 +339,10 @@ export async function downloadBookingConfirmation(
 
   ctx.textAlign = "left";
   ctx.fillStyle = "#400000";
+  ctx.font = `700 22px ${serifFont}`;
+  ctx.fillText("“", innerX, remindersCardY + 41);
   ctx.font = `700 16px ${sansFont}`;
-  ctx.fillText("BEFORE YOUR NAIL APPOINTMENT", innerX, remindersCardY + 38);
+  ctx.fillText("BEFORE YOUR NAIL APPOINTMENT", innerX + 18, remindersCardY + 38);
 
   ctx.fillStyle = "#2B1B12";
   ctx.font = `400 19px ${sansFont}`;

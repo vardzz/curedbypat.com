@@ -11,7 +11,7 @@ import {
   Download,
   Loader2,
   MapPin,
-  Sparkles,
+  Quote,
 } from "lucide-react";
 import {
   Card,
@@ -103,7 +103,7 @@ export function BookingConfirmationModal({
         }
       }}
       aria-labelledby="confirmation-modal-heading"
-      className="m-auto max-h-[92dvh] w-[min(95vw,58rem)] overflow-hidden rounded-3xl border border-[#2b1b12]/15 bg-[#faf6f0] p-0 text-[#2b1b12] shadow-[0_28px_80px_rgba(30,27,24,0.35)] backdrop:bg-[#1e1b18]/75 backdrop:backdrop-blur-xs"
+      className="m-auto max-h-[92dvh] w-[min(95vw,58rem)] overflow-hidden rounded-3xl border border-[#2b1b12]/10 bg-[#faf6f0] p-0 text-[#2b1b12] shadow-[0_28px_80px_rgba(30,27,24,0.35)] outline-none focus:outline-none backdrop:bg-[#1e1b18]/75 backdrop:backdrop-blur-xs"
     >
       {booking ? (
         <div className="flex max-h-[92dvh] flex-col">
@@ -119,7 +119,7 @@ export function BookingConfirmationModal({
           </div>
 
           {/* Scrollable confirmation body */}
-          <div className="space-y-5 overflow-y-auto px-4 py-5 sm:px-7 sm:py-6">
+          <div className="space-y-5 overflow-y-auto px-4 py-5 outline-none focus:outline-none focus-visible:outline-none sm:px-7 sm:py-6">
             {/* Hero confirmation banner */}
             <div className="flex flex-col items-center gap-2 text-center">
               <div className="inline-flex items-center gap-2 rounded-full border border-[#400000]/15 bg-[#efe5d8]/75 px-3 py-1 text-[11px] font-semibold tracking-[0.14em] text-[#400000] uppercase">
@@ -273,7 +273,7 @@ export function BookingConfirmationModal({
                 <Card className="gap-3 border-[#2b1b12]/12 bg-[#efe5d8]/60 py-4 shadow-none">
                   <CardHeader className="px-5">
                     <CardTitle className="font-display flex items-center gap-2 text-[11px] font-bold tracking-[0.18em] text-[#400000] uppercase">
-                      <Sparkles
+                      <Quote
                         className="h-3.5 w-3.5 shrink-0"
                         aria-hidden="true"
                       />
