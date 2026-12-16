@@ -415,7 +415,7 @@ export function CalendlyBooking() {
                 className="h-3.5 w-3.5 shrink-0 text-[#7a4e36]"
                 aria-hidden="true"
               />
-              <span>90 min appointment slot</span>
+              <span>Duration varies by service &amp; design</span>
             </p>
             <p className="flex items-center gap-2">
               <Globe
