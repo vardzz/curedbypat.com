@@ -38,7 +38,7 @@ export function Technicians() {
           {technicians.map((technician, index) => (
             <div
               key={technician.id}
-              className="reveal-item"
+              className="reveal-item h-full"
               style={{ "--stagger-index": index } as CSSProperties}
             >
               <TechnicianCard technician={technician} />

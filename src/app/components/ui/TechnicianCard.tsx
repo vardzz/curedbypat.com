@@ -11,7 +11,7 @@ export function TechnicianCard({ technician }: TechnicianCardProps) {
   const isAly = technician.id === "aly";
 
   return (
-    <article className="flex flex-col overflow-hidden rounded-2xl border border-[#2b1b12]/10 bg-[#faf6f0] shadow-[0_8px_24px_rgba(43,27,18,0.06)]">
+    <article className="flex h-full flex-col overflow-hidden rounded-2xl border border-[#2b1b12]/10 bg-[#faf6f0] shadow-[0_8px_24px_rgba(43,27,18,0.06)]">
       {/* Top nail showcase image */}
       <div className="relative h-44 w-full shrink-0 overflow-hidden bg-[#eadccb]">
         {technician.photo ? (
