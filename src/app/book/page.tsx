@@ -13,11 +13,11 @@ export const metadata: Metadata = {
 
 export default function BookPage() {
   return (
-    <main className="min-h-dvh bg-[#3a271c] pt-24 pb-16 sm:pt-28 sm:pb-24">
+    <main className="min-h-dvh bg-[#faf6f0] pt-24 pb-16 sm:pt-28 sm:pb-24">
       <Container className="space-y-6">
         <Link
           href="/"
-          className="inline-flex min-h-[40px] items-center gap-2 rounded-full border border-[#faf7f4]/25 bg-[#1e1b18]/65 px-4 py-1.5 text-xs font-medium text-[#faf7f4] backdrop-blur-xs transition-colors hover:bg-[#1e1b18]/85"
+          className="bg-surface inline-flex min-h-[40px] items-center gap-2 rounded-full border border-[#2b1b12]/15 px-4 py-1.5 text-xs font-medium text-[#2b1b12] shadow-xs transition-colors hover:bg-[#efe5d8]"
         >
           <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
           <span>Back to studio</span>
