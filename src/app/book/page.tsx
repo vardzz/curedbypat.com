@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 
 export default function BookPage() {
   return (
-    <main className="min-h-dvh bg-[#faf6f0] pt-24 pb-16 sm:pt-28 sm:pb-24">
+    <main className="min-h-dvh bg-[#faf6f0] py-8 sm:py-12">
       <Container className="space-y-6">
         <Link
           href="/"

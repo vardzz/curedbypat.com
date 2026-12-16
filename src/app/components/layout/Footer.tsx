@@ -1,9 +1,17 @@
+"use client";
+
 import Image from "next/image";
+import { usePathname } from "next/navigation";
 import { MapPin } from "lucide-react";
 import { Container } from "@/app/components/ui/Container";
 import { siteConfig } from "@/app/content/site";
 
 export function Footer() {
+  const pathname = usePathname();
+  if (pathname.startsWith("/book")) {
+    return null;
+  }
+
   return (
     <footer className="border-t border-[#faf7f4]/10 bg-[#1e1b18] py-12 text-[#faf7f4]">
       <Container className="flex flex-col gap-8 sm:flex-row sm:items-center sm:justify-between">
