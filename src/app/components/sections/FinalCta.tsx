@@ -21,7 +21,7 @@ export function FinalCta() {
             width={128}
             height={128}
             quality={100}
-            className="h-24 w-24 shrink-0 object-contain sm:h-28 sm:w-28"
+            className="h-14 w-14 shrink-0 object-contain sm:h-16 sm:w-16"
           />
 
           {location ? (
