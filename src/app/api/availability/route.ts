@@ -4,16 +4,19 @@ import {
   isSlotInPastForToday,
 } from "@/app/lib/booking-slots";
 import {
-  getBookedSlotsForDate,
+  getAvailabilityData,
   isGoogleSheetsConfigured,
 } from "@/app/lib/google-sheets";
 
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
+const MONTH_PATTERN = /^\d{4}-\d{2}$/;
 
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
   const date = searchParams.get("date") ?? "";
   const tech = searchParams.get("tech") ?? "";
+  const rawMonth = searchParams.get("month") ?? "";
+  const month = MONTH_PATTERN.test(rawMonth) ? rawMonth : undefined;
 
   if (!DATE_PATTERN.test(date) || !tech) {
     return NextResponse.json(
@@ -23,14 +26,19 @@ export async function GET(request: Request) {
   }
 
   try {
-    const bookedTimes = await getBookedSlotsForDate(date, tech);
+    const { bookedTimes, allClosed, closedTimes, closedDates } =
+      await getAvailabilityData(date, tech, month);
     const bookedSet = new Set(bookedTimes);
+    const closedSet = new Set(closedTimes);
 
     const slots = DAILY_TIME_SLOTS.map((slot) => ({
       value: slot.value,
       label: slot.label,
       available:
-        !bookedSet.has(slot.value) && !isSlotInPastForToday(date, slot.value),
+        !allClosed &&
+        !closedSet.has(slot.value) &&
+        !bookedSet.has(slot.value) &&
+        !isSlotInPastForToday(date, slot.value),
     }));
 
     return NextResponse.json({
@@ -38,6 +46,7 @@ export async function GET(request: Request) {
       technicianId: tech,
       sheetsConfigured: isGoogleSheetsConfigured(),
       slots,
+      closedDates,
     });
   } catch (err) {
     console.error("Availability check error:", err);
