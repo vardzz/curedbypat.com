@@ -41,10 +41,10 @@ export function Navbar() {
           className="flex items-center transition-opacity hover:opacity-85"
         >
           <Image
-            src="/banner.png"
+            src="/official-logo.png"
             alt={siteConfig.name}
-            width={2089}
-            height={623}
+            width={512}
+            height={512}
             quality={100}
             priority
             className="h-10 w-auto object-contain drop-shadow-[0_1px_2px_rgba(0,0,0,0.22)] sm:h-12"
