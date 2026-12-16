@@ -67,7 +67,7 @@ export function TechnicianCard({ technician }: TechnicianCardProps) {
             showArrow
             query={`tech=${technician.id}`}
             location={`tech-${technician.id}`}
-            className="w-full text-xs sm:text-sm"
+            className="w-full whitespace-nowrap px-4 text-xs sm:text-sm"
           />
         </div>
       </div>
