@@ -38,24 +38,17 @@ export function Navbar() {
       <Container className="flex h-20 items-center justify-between gap-4">
         <Link
           href="/"
-          className="flex items-center gap-3 transition-opacity hover:opacity-85"
+          className="flex items-center transition-opacity hover:opacity-85"
         >
           <Image
-            src="/official-logo.png"
-            alt="Cured by Pat logo"
-            width={96}
-            height={96}
+            src="/banner.png"
+            alt={siteConfig.name}
+            width={1954}
+            height={557}
             quality={100}
             priority
-            className="h-16 w-16 shrink-0 object-contain drop-shadow-[0_1px_2px_rgba(0,0,0,0.22)] sm:h-[72px] sm:w-[72px]"
+            className="h-10 w-auto object-contain drop-shadow-[0_1px_2px_rgba(0,0,0,0.22)] sm:h-12"
           />
-          <span
-            className={`font-script text-3xl tracking-wide transition-colors duration-300 sm:text-4xl ${
-              isLightBg ? "text-ink" : "text-[#faf7f4]"
-            }`}
-          >
-            {siteConfig.name}
-          </span>
         </Link>
 
         <div className="flex items-center gap-6">
