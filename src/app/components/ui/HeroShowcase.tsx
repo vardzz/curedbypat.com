@@ -4,16 +4,16 @@ import { siteConfig } from "@/app/content/site";
 
 const HERO_SETS = [
   {
-    id: "nude-minimal",
-    label: "Nude & Minimal",
+    id: "russian-manicure",
+    label: "Russian Manicure",
     src: "/gallery/b7946652.webp",
-    alt: "Nude & Minimal — sheer nude and warm bronze chrome nails",
+    alt: "Russian Manicure — sheer nude and warm bronze chrome nails",
   },
   {
-    id: "french-sets",
-    label: "French Sets",
+    id: "smart-dry-pedicure",
+    label: "Smart Dry Pedicure",
     src: "/gallery/0b1e3e02.webp",
-    alt: "French Sets — polka-dot French tips with 3D floral accents",
+    alt: "Smart Dry Pedicure — polka-dot French tips with 3D floral accents",
   },
   {
     id: "custom-art",
@@ -22,10 +22,10 @@ const HERO_SETS = [
     alt: "Custom Art — 3D sculpted bear charms and micro-gemstones",
   },
   {
-    id: "gloss-finish",
-    label: "Gloss Finish",
+    id: "soft-hard-gel-extensions",
+    label: "Soft Gel / Hard Gel Extensions",
     src: "/gallery/78e13012.webp",
-    alt: "Gloss Finish — glossy gold swirl and stained-glass nail art",
+    alt: "Soft Gel / Hard Gel Extensions — glossy gold swirl and stained-glass nail art",
   },
 ] as const;
 
@@ -52,7 +52,7 @@ export function HeroShowcase() {
                 aria-hidden="true"
                 className="absolute inset-0 bg-gradient-to-t from-[#1e1b18]/85 via-[#1e1b18]/15 to-transparent"
               />
-              <figcaption className="absolute inset-x-3 bottom-3 font-serif text-sm font-medium tracking-wide text-[#faf7f4] sm:text-base">
+              <figcaption className="absolute inset-x-2 bottom-3 truncate font-serif text-[11px] font-medium whitespace-nowrap text-[#faf7f4] sm:inset-x-2.5 sm:text-xs xl:text-[13px]">
                 {item.label}
               </figcaption>
             </figure>
