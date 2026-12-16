@@ -11,6 +11,7 @@ import { validateBookingDetails } from "@/app/lib/booking-validation";
 import {
   appendBookingToSheet,
   getBookedSlotsForDate,
+  getClosedSlotsForDate,
   isClientBlocked,
   isGoogleSheetsConfigured,
 } from "@/app/lib/google-sheets";
@@ -140,6 +141,20 @@ export async function POST(request: Request) {
             "Unable to complete this booking online. Please message @curedbypat.x on Instagram for assistance.",
         },
         { status: 403 },
+      );
+    }
+
+    const { allClosed, closedTimes } = await getClosedSlotsForDate(
+      date,
+      technician.id,
+    );
+    if (allClosed || closedTimes.includes(time)) {
+      return NextResponse.json(
+        {
+          error:
+            "That date or time slot is currently closed for bookings. Please pick another schedule.",
+        },
+        { status: 409 },
       );
     }
 
