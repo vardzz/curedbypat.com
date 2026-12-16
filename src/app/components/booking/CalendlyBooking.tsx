@@ -395,9 +395,9 @@ export function CalendlyBooking() {
   return (
     <div className="grid grid-cols-1 rounded-3xl border border-[#2b1b12]/12 bg-[#faf6f0] text-[#2b1b12] shadow-[0_24px_60px_rgba(30,27,24,0.22)] lg:grid-cols-12">
       {/* Left Calendly Info & Service Sidebar */}
-      <aside className="flex flex-col justify-between gap-6 rounded-t-3xl border-b border-[#2b1b12]/12 bg-[#efe5d8]/65 p-6 sm:p-8 lg:col-span-4 lg:rounded-l-3xl lg:rounded-tr-none lg:border-r lg:border-b-0">
-        <div className="space-y-6">
-          <div className="space-y-1.5">
+      <aside className="flex flex-col justify-between gap-4 rounded-t-3xl border-b border-[#2b1b12]/12 bg-[#efe5d8]/65 p-5 sm:p-6 lg:col-span-4 lg:rounded-l-3xl lg:rounded-tr-none lg:border-r lg:border-b-0 lg:p-7">
+        <div className="space-y-4">
+          <div className="space-y-1">
             <p className="text-[11px] font-semibold tracking-[0.2em] text-[#6b5747] uppercase">
               Appointment Booking
             </p>
@@ -408,11 +408,11 @@ export function CalendlyBooking() {
               width={2089}
               height={623}
               quality={100}
-              className="h-12 w-auto object-contain sm:h-14"
+              className="h-10 w-auto object-contain sm:h-12"
             />
           </div>
 
-          <div className="space-y-2 border-y border-[#2b1b12]/12 py-4 text-xs text-[#5c493a]">
+          <div className="space-y-1.5 border-y border-[#2b1b12]/12 py-3 text-xs text-[#5c493a]">
             {siteConfig.location ? (
               <p className="flex items-start gap-2">
                 <MapPin
@@ -439,7 +439,7 @@ export function CalendlyBooking() {
           </div>
 
           {/* Selectors */}
-          <div className="space-y-4">
+          <div className="space-y-3">
             <CustomSelect
               label="Nailtech"
               value={technicianId}
@@ -490,9 +490,9 @@ export function CalendlyBooking() {
       </aside>
 
       {/* Right Calendly Interactive Area */}
-      <div className="p-6 sm:p-8 lg:col-span-8">
+      <div className="p-5 sm:p-6 lg:col-span-8 lg:p-7">
         {!sheetsConfigured ? (
-          <div className="mb-6 rounded-xl border border-[#7a4e36]/30 bg-[#efe5d8] px-4 py-3 text-xs text-[#4a3628]">
+          <div className="mb-4 rounded-xl border border-[#7a4e36]/30 bg-[#efe5d8] px-4 py-3 text-xs text-[#4a3628]">
             Google Sheets environment variables are not connected yet. Dates and
             slots preview normally; configure{" "}
             <code className="font-mono">GOOGLE_SHEET_ID</code>,{" "}
@@ -504,9 +504,18 @@ export function CalendlyBooking() {
 
         {step === "calendar" ? (
           <div>
-            <h2 className="font-serif text-2xl font-medium text-[#2b1b12] sm:text-3xl">
-              Select a Date &amp; Time
-            </h2>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <h2 className="font-serif text-2xl font-medium text-[#2b1b12] sm:text-3xl">
+                Select a Date &amp; Time
+              </h2>
+              <Link
+                href="/"
+                className="bg-surface inline-flex min-h-[38px] items-center gap-1.5 rounded-full border border-[#2b1b12]/15 px-3.5 py-1.5 text-xs font-medium text-[#5c493a] shadow-xs transition-colors hover:bg-[#efe5d8] hover:text-[#2b1b12]"
+              >
+                <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Back to studio</span>
+              </Link>
+            </div>
 
             <div className="mt-6 grid grid-cols-1 gap-8 md:grid-cols-12">
               {/* Calendar Grid */}

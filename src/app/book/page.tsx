@@ -1,7 +1,5 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
-import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
 import { CalendlyBooking } from "@/app/components/booking/CalendlyBooking";
 import { Container } from "@/app/components/ui/Container";
 
@@ -13,16 +11,8 @@ export const metadata: Metadata = {
 
 export default function BookPage() {
   return (
-    <main className="min-h-dvh bg-[#faf6f0] py-8 sm:py-12">
-      <Container className="space-y-6">
-        <Link
-          href="/"
-          className="bg-surface inline-flex min-h-[40px] items-center gap-2 rounded-full border border-[#2b1b12]/15 px-4 py-1.5 text-xs font-medium text-[#2b1b12] shadow-xs transition-colors hover:bg-[#efe5d8]"
-        >
-          <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-          <span>Back to studio</span>
-        </Link>
-
+    <main className="min-h-dvh bg-[#faf6f0] py-4 sm:py-6 lg:flex lg:items-center lg:py-4">
+      <Container>
         <Suspense
           fallback={
             <div className="rounded-3xl border border-[#2b1b12]/12 bg-[#faf6f0] p-10 text-center text-sm text-[#5c493a]">
