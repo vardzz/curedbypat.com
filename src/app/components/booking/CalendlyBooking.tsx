@@ -158,7 +158,6 @@ export function CalendlyBooking() {
   const formStartedAtRef = useRef<number>(0);
   const [fieldErrors, setFieldErrors] = useState<BookingFieldErrors>({});
   const [submitting, setSubmitting] = useState(false);
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [toastError, setToastError] = useState<{
     id: number;
     title: string;
@@ -276,7 +275,7 @@ export function CalendlyBooking() {
 
   const handleConfirmSlot = (timeValue: string) => {
     setSelectedTime(timeValue);
-    setErrorMessage(null);
+    setToastError(null);
     setStep("details");
   };
 
@@ -330,30 +329,41 @@ export function CalendlyBooking() {
 
     if (!validation.valid) {
       setFieldErrors(validation.errors);
-      setErrorMessage(
-        validation.firstError ??
+      setToastError({
+        id: Date.now(),
+        title: "Check Your Details",
+        message:
+          validation.firstError ??
           "Please review the highlighted fields before confirming your booking.",
-      );
+        isSlotConflict: false,
+      });
       return;
     }
 
     if (!cancellationAgreed) {
-      setErrorMessage(
-        "Please agree to the cancellation and no-show policy before confirming.",
-      );
+      setToastError({
+        id: Date.now(),
+        title: "Policy Agreement Required",
+        message:
+          "Please agree to the cancellation and no-show policy before confirming.",
+        isSlotConflict: false,
+      });
       return;
     }
 
     if (!liabilityAgreed) {
-      setErrorMessage(
-        "Please agree to the treatment permission and aftercare responsibility notice before confirming.",
-      );
+      setToastError({
+        id: Date.now(),
+        title: "Waiver Agreement Required",
+        message:
+          "Please agree to the treatment permission and aftercare responsibility notice before confirming.",
+        isSlotConflict: false,
+      });
       return;
     }
 
     setFieldErrors({});
     setSubmitting(true);
-    setErrorMessage(null);
     setToastError(null);
 
     try {
@@ -767,15 +777,6 @@ export function CalendlyBooking() {
               />
             </div>
 
-            {errorMessage ? (
-              <div
-                role="alert"
-                className="rounded-xl border border-red-800/25 bg-red-50 px-4 py-3 text-sm text-red-900"
-              >
-                {errorMessage}
-              </div>
-            ) : null}
-
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
                 <label
@@ -1056,8 +1057,8 @@ export function CalendlyBooking() {
                   checked={cancellationAgreed}
                   onChange={(e) => {
                     setCancellationAgreed(e.target.checked);
-                    if (e.target.checked && errorMessage) {
-                      setErrorMessage(null);
+                    if (e.target.checked && toastError) {
+                      setToastError(null);
                     }
                   }}
                   className="mt-0.5 h-4 w-4 shrink-0 accent-[#3a271c]"
@@ -1078,8 +1079,8 @@ export function CalendlyBooking() {
                   checked={liabilityAgreed}
                   onChange={(e) => {
                     setLiabilityAgreed(e.target.checked);
-                    if (e.target.checked && errorMessage) {
-                      setErrorMessage(null);
+                    if (e.target.checked && toastError) {
+                      setToastError(null);
                     }
                   }}
                   className="mt-0.5 h-4 w-4 shrink-0 accent-[#3a271c]"
