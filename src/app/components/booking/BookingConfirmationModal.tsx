@@ -134,7 +134,7 @@ export function BookingConfirmationModal({
 
               <h2
                 id="confirmation-modal-heading"
-                className="font-carrd-script text-2xl leading-relaxed text-[#400000] sm:text-3xl"
+                className="font-script text-3xl leading-snug text-[#400000] sm:text-4xl"
               >
                 Your nail appointment is confirmed! ♡
               </h2>
@@ -330,7 +330,7 @@ export function BookingConfirmationModal({
               </div>
             </div>
 
-            <p className="font-carrd-script text-center text-base leading-relaxed text-[#400000]">
+            <p className="font-script text-center text-2xl leading-relaxed text-[#400000] sm:text-3xl">
               Thank you for choosing Cured by Pat. See you soon, babe! ♡
             </p>
           </div>

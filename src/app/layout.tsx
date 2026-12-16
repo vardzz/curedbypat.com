@@ -1,11 +1,10 @@
 import type { Metadata } from "next";
 import { Analytics } from "@vercel/analytics/next";
 import {
-  Alex_Brush,
   Anybody,
-  Cormorant_Garamond,
   DM_Sans,
-  Homemade_Apple,
+  Pinyon_Script,
+  Playfair_Display,
 } from "next/font/google";
 import { Footer } from "@/app/components/layout/Footer";
 import { Navbar } from "@/app/components/layout/Navbar";
@@ -13,15 +12,8 @@ import { siteConfig } from "@/app/content/site";
 import { getSiteUrl } from "@/app/lib/site-url";
 import "./globals.css";
 
-const alexBrush = Alex_Brush({
+const pinyonScript = Pinyon_Script({
   variable: "--font-script",
-  subsets: ["latin"],
-  weight: ["400"],
-  display: "swap",
-});
-
-const homemadeApple = Homemade_Apple({
-  variable: "--font-carrd-script",
   subsets: ["latin"],
   weight: ["400"],
   display: "swap",
@@ -34,10 +26,10 @@ const anybody = Anybody({
   display: "swap",
 });
 
-const cormorantGaramond = Cormorant_Garamond({
+const playfairDisplay = Playfair_Display({
   variable: "--font-serif",
   subsets: ["latin"],
-  weight: ["500", "600", "700"],
+  weight: ["400", "500", "600", "700"],
   style: ["normal", "italic"],
   display: "swap",
 });
@@ -78,7 +70,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="en"
       data-scroll-behavior="smooth"
-      className={`${alexBrush.variable} ${homemadeApple.variable} ${anybody.variable} ${cormorantGaramond.variable} ${dmSans.variable} h-full antialiased`}
+      className={`${pinyonScript.variable} ${anybody.variable} ${playfairDisplay.variable} ${dmSans.variable} h-full antialiased`}
     >
       <body
         id="top"

@@ -52,7 +52,7 @@ export function HeroShowcase() {
                 aria-hidden="true"
                 className="absolute inset-0 bg-gradient-to-t from-[#1e1b18]/85 via-[#1e1b18]/15 to-transparent"
               />
-              <figcaption className="absolute inset-x-2 bottom-3 font-serif text-[10.5px] font-medium tracking-[-0.01em] whitespace-nowrap text-[#faf7f4] sm:inset-x-2 sm:text-[11px] xl:text-[12.5px]">
+              <figcaption className="absolute inset-x-2 bottom-3 font-serif text-[9.5px] font-medium tracking-[-0.015em] whitespace-nowrap text-[#faf7f4] sm:inset-x-2 sm:text-[10.5px] xl:text-[11.5px]">
                 {item.label}
               </figcaption>
             </figure>
@@ -70,7 +70,7 @@ export function HeroShowcase() {
 
           <h1
             id="hero-heading"
-            className="font-script whitespace-nowrap text-5xl leading-[1.08] font-normal text-[#faf7f4] sm:text-6xl lg:text-[3.5rem] xl:text-[4rem]"
+            className="font-script whitespace-nowrap text-5xl leading-[1.08] font-normal text-[#faf7f4] sm:text-6xl lg:text-[3.25rem] xl:text-[3.75rem]"
           >
             Cured by Pat
           </h1>
