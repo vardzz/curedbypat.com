@@ -28,6 +28,11 @@ type BookingRequestBody = {
   instagramHandle?: string;
   email?: string;
   phone?: string;
+  dateOfBirth?: string;
+  clientAddress?: string;
+  claimPiercingPromo?: boolean;
+  cancellationAgreed?: boolean;
+  liabilityAgreed?: boolean;
   notes?: string;
   website?: string;
   formStartedAt?: number;
@@ -147,6 +152,11 @@ export async function POST(request: Request) {
   const instagramHandle = body.instagramHandle?.trim() ?? "";
   const email = body.email?.trim() ?? "";
   const phone = body.phone?.trim() ?? "";
+  const dateOfBirth = body.dateOfBirth?.trim() ?? "";
+  const clientAddress = body.clientAddress?.trim() ?? "";
+  const claimPiercingPromo = Boolean(body.claimPiercingPromo);
+  const cancellationAgreed = body.cancellationAgreed === true;
+  const liabilityAgreed = body.liabilityAgreed === true;
   const notes = body.notes?.trim() ?? "";
 
   if (!DATE_PATTERN.test(date) || isDateOutsideBookingWindow(date)) {
@@ -192,6 +202,8 @@ export async function POST(request: Request) {
     phone,
     instagramHandle,
     email,
+    dateOfBirth,
+    clientAddress,
     notes,
   });
 
@@ -201,6 +213,26 @@ export async function POST(request: Request) {
         error:
           validation.firstError ??
           "Please provide valid booking details before submitting.",
+      },
+      { status: 400 },
+    );
+  }
+
+  if (!cancellationAgreed) {
+    return NextResponse.json(
+      {
+        error:
+          "Please agree to the cancellation and no-show policy before confirming.",
+      },
+      { status: 400 },
+    );
+  }
+
+  if (!liabilityAgreed) {
+    return NextResponse.json(
+      {
+        error:
+          "Please agree to the treatment permission and aftercare responsibility notice before confirming.",
       },
       { status: 400 },
     );
@@ -311,6 +343,11 @@ export async function POST(request: Request) {
       email,
       phone,
       notes,
+      dateOfBirth,
+      clientAddress,
+      claimPiercingPromo,
+      cancellationAgreed,
+      liabilityAgreed,
     });
 
     if (conflict) {

@@ -147,6 +147,11 @@ export function CalendlyBooking() {
   const [instagramHandle, setInstagramHandle] = useState("");
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
+  const [dateOfBirth, setDateOfBirth] = useState("");
+  const [clientAddress, setClientAddress] = useState("");
+  const [claimPiercingPromo, setClaimPiercingPromo] = useState(false);
+  const [cancellationAgreed, setCancellationAgreed] = useState(false);
+  const [liabilityAgreed, setLiabilityAgreed] = useState(false);
   const [notes, setNotes] = useState("");
   const [website, setWebsite] = useState("");
   const formStartedAtRef = useRef<number>(0);
@@ -317,6 +322,8 @@ export function CalendlyBooking() {
       phone,
       instagramHandle,
       email,
+      dateOfBirth,
+      clientAddress,
       notes,
     });
 
@@ -325,6 +332,20 @@ export function CalendlyBooking() {
       setErrorMessage(
         validation.firstError ??
           "Please review the highlighted fields before confirming your booking.",
+      );
+      return;
+    }
+
+    if (!cancellationAgreed) {
+      setErrorMessage(
+        "Please agree to the cancellation and no-show policy before confirming.",
+      );
+      return;
+    }
+
+    if (!liabilityAgreed) {
+      setErrorMessage(
+        "Please agree to the treatment permission and aftercare responsibility notice before confirming.",
       );
       return;
     }
@@ -348,6 +369,11 @@ export function CalendlyBooking() {
           instagramHandle,
           phone,
           email,
+          dateOfBirth,
+          clientAddress,
+          claimPiercingPromo,
+          cancellationAgreed,
+          liabilityAgreed,
           notes,
           website,
           formStartedAt: formStartedAtRef.current,
@@ -911,6 +937,176 @@ export function CalendlyBooking() {
                   </p>
                 ) : null}
               </div>
+
+              <div>
+                <label
+                  htmlFor="customer-dob"
+                  className="block text-xs font-semibold tracking-wide text-[#4a3628]"
+                >
+                  Date of Birth *
+                </label>
+                <input
+                  id="customer-dob"
+                  type="date"
+                  required
+                  value={dateOfBirth}
+                  onChange={(e) =>
+                    handleFieldChange(
+                      "dateOfBirth",
+                      e.target.value,
+                      setDateOfBirth,
+                    )
+                  }
+                  onBlur={(e) =>
+                    handleFieldBlur("dateOfBirth", e.target.value)
+                  }
+                  aria-invalid={Boolean(fieldErrors.dateOfBirth)}
+                  aria-describedby={
+                    fieldErrors.dateOfBirth ? "customer-dob-error" : undefined
+                  }
+                  className={`bg-surface mt-1.5 w-full rounded-xl border px-3.5 py-2.5 text-sm text-[#2b1b12] ${
+                    fieldErrors.dateOfBirth
+                      ? "border-red-700 focus:border-red-700"
+                      : "border-[#2b1b12]/15"
+                  }`}
+                />
+                {fieldErrors.dateOfBirth ? (
+                  <p
+                    id="customer-dob-error"
+                    className="mt-1 text-xs text-red-800"
+                  >
+                    {fieldErrors.dateOfBirth}
+                  </p>
+                ) : null}
+              </div>
+
+              <div>
+                <label
+                  htmlFor="customer-address"
+                  className="block text-xs font-semibold tracking-wide text-[#4a3628]"
+                >
+                  Address *
+                </label>
+                <input
+                  id="customer-address"
+                  type="text"
+                  required
+                  maxLength={200}
+                  value={clientAddress}
+                  onChange={(e) =>
+                    handleFieldChange(
+                      "clientAddress",
+                      e.target.value,
+                      setClientAddress,
+                    )
+                  }
+                  onBlur={(e) =>
+                    handleFieldBlur("clientAddress", e.target.value)
+                  }
+                  aria-invalid={Boolean(fieldErrors.clientAddress)}
+                  aria-describedby={
+                    fieldErrors.clientAddress
+                      ? "customer-address-error"
+                      : undefined
+                  }
+                  placeholder="Your city or barangay"
+                  className={`bg-surface mt-1.5 w-full rounded-xl border px-3.5 py-2.5 text-sm text-[#2b1b12] placeholder:text-[#8c7a6b] ${
+                    fieldErrors.clientAddress
+                      ? "border-red-700 focus:border-red-700"
+                      : "border-[#2b1b12]/15"
+                  }`}
+                />
+                {fieldErrors.clientAddress ? (
+                  <p
+                    id="customer-address-error"
+                    className="mt-1 text-xs text-red-800"
+                  >
+                    {fieldErrors.clientAddress}
+                  </p>
+                ) : null}
+              </div>
+            </div>
+
+            <div className="rounded-2xl border border-[#2b1b12]/12 bg-[#efe5d8]/45 p-4">
+              <p className="text-xs leading-relaxed font-medium text-[#2b1b12]">
+                Take advantage of our current promotion and enjoy 15% off
+                piercing services when you book a nail session. Would you like
+                to claim this offer?
+              </p>
+              <div className="mt-2.5 flex items-center gap-2.5">
+                <button
+                  type="button"
+                  onClick={() => setClaimPiercingPromo(true)}
+                  aria-pressed={claimPiercingPromo}
+                  className={`inline-flex min-h-[36px] items-center rounded-full border px-4 text-xs font-semibold transition-colors ${
+                    claimPiercingPromo
+                      ? "border-[#3a271c] bg-[#3a271c] text-[#faf7f4]"
+                      : "bg-surface border-[#2b1b12]/20 text-[#2b1b12] hover:border-[#3a271c]"
+                  }`}
+                >
+                  Yes
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setClaimPiercingPromo(false)}
+                  aria-pressed={!claimPiercingPromo}
+                  className={`inline-flex min-h-[36px] items-center rounded-full border px-4 text-xs font-semibold transition-colors ${
+                    !claimPiercingPromo
+                      ? "border-[#3a271c] bg-[#3a271c] text-[#faf7f4]"
+                      : "bg-surface border-[#2b1b12]/20 text-[#2b1b12] hover:border-[#3a271c]"
+                  }`}
+                >
+                  No
+                </button>
+              </div>
+            </div>
+
+            <div className="space-y-3 rounded-2xl border border-[#2b1b12]/12 bg-[#faf6f0] p-4 text-xs leading-relaxed text-[#4a3628]">
+              <label className="flex cursor-pointer items-start gap-3">
+                <input
+                  type="checkbox"
+                  checked={cancellationAgreed}
+                  onChange={(e) => {
+                    setCancellationAgreed(e.target.checked);
+                    if (e.target.checked && errorMessage) {
+                      setErrorMessage(null);
+                    }
+                  }}
+                  className="mt-0.5 h-4 w-4 shrink-0 accent-[#3a271c]"
+                />
+                <span>
+                  A full appointment charge will apply for cancellations made
+                  less than 3 days before the appointment or for no-show
+                  clients.{" "}
+                  <strong className="font-semibold text-[#2b1b12]">
+                    Yes, I agree. *
+                  </strong>
+                </span>
+              </label>
+
+              <label className="flex cursor-pointer items-start gap-3 border-t border-[#2b1b12]/10 pt-3">
+                <input
+                  type="checkbox"
+                  checked={liabilityAgreed}
+                  onChange={(e) => {
+                    setLiabilityAgreed(e.target.checked);
+                    if (e.target.checked && errorMessage) {
+                      setErrorMessage(null);
+                    }
+                  }}
+                  className="mt-0.5 h-4 w-4 shrink-0 accent-[#3a271c]"
+                />
+                <span>
+                  I&apos;m giving my Nail Technician the permission to do the
+                  treatment we have discussed, and will not hold them liable for
+                  any adverse reaction to the service. I understand it is my
+                  responsibility to follow the aftercare advice given to me for
+                  maintenance.{" "}
+                  <strong className="font-semibold text-[#2b1b12]">
+                    Yes, I agree. *
+                  </strong>
+                </span>
+              </label>
             </div>
 
             <div>

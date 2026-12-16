@@ -23,6 +23,11 @@ export type SheetBookingRow = {
   email: string;
   phone: string;
   notes: string;
+  dateOfBirth: string;
+  clientAddress: string;
+  claimPiercingPromo: boolean;
+  cancellationAgreed: boolean;
+  liabilityAgreed: boolean;
 };
 
 const SHEETS_SCOPE = "https://www.googleapis.com/auth/spreadsheets";
@@ -650,7 +655,7 @@ export async function appendBookingToSheet(
     targetRow = 2;
   }
 
-  const targetRange = `Bookings!A${targetRow}:Q${targetRow}`;
+  const targetRange = `Bookings!A${targetRow}:V${targetRow}`;
   const url = `https://sheets.googleapis.com/v4/spreadsheets/${config.sheetId}/values/${encodeURIComponent(targetRange)}?valueInputOption=USER_ENTERED`;
 
   const values = [
@@ -674,6 +679,11 @@ export async function appendBookingToSheet(
       booking.email ? sanitizeSheetCell(booking.email) : "",
       booking.phone ? sanitizeSheetCell(booking.phone) : "",
       booking.notes ? sanitizeSheetCell(booking.notes) : "",
+      booking.dateOfBirth ? sanitizeSheetCell(booking.dateOfBirth) : "",
+      booking.clientAddress ? sanitizeSheetCell(booking.clientAddress) : "",
+      booking.claimPiercingPromo ? "Yes" : "No",
+      booking.cancellationAgreed ? "Yes, I agree." : "No",
+      booking.liabilityAgreed ? "Yes, I agree." : "No",
     ],
   ];
 
@@ -748,7 +758,7 @@ export async function appendBookingToSheet(
 
   // Another booking landed earlier for the same slot — clear our duplicate row
   if (firstWinnerRef && firstWinnerRef !== booking.referenceCode) {
-    const clearRange = `Bookings!A${ourRowNumber}:Q${ourRowNumber}`;
+    const clearRange = `Bookings!A${ourRowNumber}:V${ourRowNumber}`;
     await fetch(
       `https://sheets.googleapis.com/v4/spreadsheets/${config.sheetId}/values/${encodeURIComponent(clearRange)}:clear`,
       {

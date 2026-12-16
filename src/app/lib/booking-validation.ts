@@ -3,6 +3,8 @@ export type BookingDetailsInput = {
   phone: string;
   instagramHandle: string;
   email: string;
+  dateOfBirth: string;
+  clientAddress: string;
   notes: string;
 };
 
@@ -106,6 +108,32 @@ export function validateBookingField(
       return null;
     }
 
+    case "dateOfBirth": {
+      if (!value) {
+        return "Please enter your date of birth.";
+      }
+      if (value.length > 30) {
+        return "Date of birth must be 30 characters or fewer.";
+      }
+      if (/^[=+\-@]/.test(value)) {
+        return "Invalid date of birth format.";
+      }
+      return null;
+    }
+
+    case "clientAddress": {
+      if (!value) {
+        return "Please enter your address.";
+      }
+      if (value.length < 3 || value.length > 200) {
+        return "Address must be between 3 and 200 characters.";
+      }
+      if (/^[=+\-@]/.test(value)) {
+        return "Address cannot start with symbols.";
+      }
+      return null;
+    }
+
     case "notes": {
       if (!value) return null;
       if (value.length > 500) {
@@ -130,6 +158,8 @@ export function validateBookingDetails(input: BookingDetailsInput): {
     "phone",
     "instagramHandle",
     "email",
+    "dateOfBirth",
+    "clientAddress",
     "notes",
   ];
 
