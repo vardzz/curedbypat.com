@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import {
+  AlertCircle,
   CalendarDays,
   Check,
   CheckCircle2,
@@ -11,7 +12,6 @@ import {
   Download,
   Loader2,
   MapPin,
-  Quote,
 } from "lucide-react";
 import {
   Card,
@@ -273,7 +273,7 @@ export function BookingConfirmationModal({
                 <Card className="gap-3 border-[#2b1b12]/12 bg-[#efe5d8]/60 py-4 shadow-none">
                   <CardHeader className="px-5">
                     <CardTitle className="font-display flex items-center gap-2 text-[11px] font-bold tracking-[0.18em] text-[#400000] uppercase">
-                      <Quote
+                      <AlertCircle
                         className="h-3.5 w-3.5 shrink-0"
                         aria-hidden="true"
                       />

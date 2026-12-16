@@ -45,6 +45,38 @@ function drawMapPinIcon(
   ctx.restore();
 }
 
+function drawExclamationIcon(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  size: number,
+  color: string,
+) {
+  const s = size / 24;
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(s, s);
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 2;
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+
+  ctx.beginPath();
+  ctx.arc(12, 12, 10, 0, Math.PI * 2);
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.moveTo(12, 8);
+  ctx.lineTo(12, 12);
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.moveTo(12, 16);
+  ctx.lineTo(12.01, 16);
+  ctx.stroke();
+  ctx.restore();
+}
+
 function measureWrappedLines(
   ctx: CanvasRenderingContext2D,
   text: string,
@@ -368,12 +400,11 @@ export async function downloadBookingConfirmation(
   ctx.strokeStyle = "rgba(43, 27, 18, 0.12)";
   ctx.stroke();
 
+  drawExclamationIcon(ctx, innerX - 1, remindersCardY + 23, 17, "#400000");
   ctx.textAlign = "left";
   ctx.fillStyle = "#400000";
-  ctx.font = `700 22px ${serifFont}`;
-  ctx.fillText("“", innerX, remindersCardY + 41);
   ctx.font = `700 16px ${sansFont}`;
-  ctx.fillText("BEFORE YOUR NAIL APPOINTMENT", innerX + 18, remindersCardY + 38);
+  ctx.fillText("BEFORE YOUR NAIL APPOINTMENT", innerX + 22, remindersCardY + 38);
 
   ctx.fillStyle = "#2B1B12";
   ctx.font = `400 19px ${sansFont}`;
