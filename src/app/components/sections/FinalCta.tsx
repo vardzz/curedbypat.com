@@ -11,10 +11,10 @@ export function FinalCta() {
     <section
       id="book"
       aria-labelledby="final-cta-heading"
-      className="border-t border-[#2b1b12]/15 bg-[#3a271c] py-16 md:py-24"
+      className="border-t border-[#2b1b12]/10 bg-[#faf6f0] py-16 md:py-24"
     >
       <Container>
-        <div className="mx-auto flex max-w-3xl flex-col items-center rounded-3xl border border-[#2b1b12]/12 bg-[#faf6f0] px-6 py-12 text-center text-[#2b1b12] shadow-[0_24px_60px_rgba(30,27,24,0.28)] sm:px-12 sm:py-16">
+        <div className="bg-surface mx-auto flex max-w-3xl flex-col items-center rounded-3xl border border-[#2b1b12]/12 px-6 py-12 text-center text-[#2b1b12] shadow-[0_12px_36px_rgba(43,27,18,0.06)] sm:px-12 sm:py-16">
           <Image
             src="/official-logo.png"
             alt="Cured by Pat emblem"
