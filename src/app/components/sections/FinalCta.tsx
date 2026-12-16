@@ -18,9 +18,10 @@ export function FinalCta() {
           <Image
             src="/official-logo.png"
             alt="Cured by Pat emblem"
-            width={72}
-            height={72}
-            className="h-16 w-16 shrink-0 object-contain sm:h-[72px] sm:w-[72px]"
+            width={128}
+            height={128}
+            quality={100}
+            className="h-24 w-24 shrink-0 object-contain sm:h-28 sm:w-28"
           />
 
           {location ? (
