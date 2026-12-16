@@ -20,7 +20,7 @@ export function FinalCta() {
             alt="Cured by Pat emblem"
             width={72}
             height={72}
-            className="h-16 w-16 rounded-full object-cover shadow-sm sm:h-[72px] sm:w-[72px]"
+            className="h-16 w-16 shrink-0 object-contain sm:h-[72px] sm:w-[72px]"
           />
 
           {location ? (

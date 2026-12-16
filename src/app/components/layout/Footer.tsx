@@ -11,9 +11,9 @@ export function Footer() {
           <Image
             src="/official-logo.png"
             alt="Cured by Pat logo"
-            width={44}
-            height={44}
-            className="h-11 w-11 shrink-0 rounded-full object-cover"
+            width={64}
+            height={64}
+            className="h-14 w-14 shrink-0 object-contain drop-shadow-[0_1px_3px_rgba(0,0,0,0.3)]"
           />
           <div className="space-y-1">
             <p className="font-script text-3xl tracking-wide text-[#faf7f4]">

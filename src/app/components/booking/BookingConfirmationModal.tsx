@@ -112,9 +112,9 @@ export function BookingConfirmationModal({
               <Image
                 src="/official-logo.png"
                 alt="Cured by Pat logo"
-                width={32}
-                height={32}
-                className="h-8 w-8 rounded-full object-cover"
+                width={40}
+                height={40}
+                className="h-9 w-9 shrink-0 object-contain"
               />
               <span className="font-display text-xs font-semibold tracking-[0.22em] text-[#400000] uppercase">
                 {siteConfig.name}

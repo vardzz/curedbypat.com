@@ -392,7 +392,7 @@ export function CalendlyBooking() {
               alt="Cured by Pat logo"
               width={48}
               height={48}
-              className="h-12 w-12 rounded-full object-cover shadow-xs"
+              className="h-12 w-12 shrink-0 object-contain"
             />
             <div>
               <p className="text-[11px] font-semibold tracking-[0.2em] text-[#6b5747] uppercase">

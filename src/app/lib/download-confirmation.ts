@@ -153,16 +153,10 @@ export async function downloadBookingConfirmation(
   drawRoundedRect(ctx, 20, 20, width - 40, height - 40, 28);
   ctx.stroke();
 
-  // Logo badge
+  // Logo badge (transparent monogram, no circular clip)
   const logo = await loadImage("/official-logo.png");
   if (logo) {
-    ctx.save();
-    ctx.beginPath();
-    ctx.arc(width / 2, 82, 34, 0, Math.PI * 2);
-    ctx.closePath();
-    ctx.clip();
-    ctx.drawImage(logo, width / 2 - 34, 48, 68, 68);
-    ctx.restore();
+    ctx.drawImage(logo, width / 2 - 36, 42, 72, 72);
   }
 
   // Brand name

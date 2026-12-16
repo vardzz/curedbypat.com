@@ -47,7 +47,7 @@ export function Navbar() {
             height={96}
             quality={100}
             priority
-            className="h-10 w-10 rounded-full object-cover shadow-sm sm:h-11 sm:w-11"
+            className="h-11 w-11 shrink-0 object-contain drop-shadow-[0_1px_2px_rgba(0,0,0,0.22)] sm:h-12 sm:w-12"
           />
           <span
             className={`font-script text-3xl tracking-wide transition-colors duration-300 sm:text-4xl ${
