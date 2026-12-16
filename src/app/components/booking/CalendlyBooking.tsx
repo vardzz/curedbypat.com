@@ -117,9 +117,11 @@ export function CalendlyBooking() {
     })),
   );
   const [fetchedKey, setFetchedKey] = useState<string>("");
+  const [closedDates, setClosedDates] = useState<string[]>([]);
   const [sheetsConfigured, setSheetsConfigured] = useState(true);
 
-  const activeQueryKey = `${selectedDate}:${technicianId}`;
+  const viewMonthKey = `${viewYear}-${String(viewMonth + 1).padStart(2, "0")}`;
+  const activeQueryKey = `${selectedDate}:${technicianId}:${viewMonthKey}`;
   const loadingSlots = fetchedKey !== activeQueryKey;
 
   const [customerName, setCustomerName] = useState("");
@@ -138,14 +140,21 @@ export function CalendlyBooking() {
     let cancelled = false;
 
     fetch(
-      `/api/availability?date=${encodeURIComponent(selectedDate)}&tech=${encodeURIComponent(technicianId)}`,
+      `/api/availability?date=${encodeURIComponent(selectedDate)}&tech=${encodeURIComponent(technicianId)}&month=${encodeURIComponent(viewMonthKey)}`,
     )
       .then((res) => res.json())
       .then(
-        (data: { slots?: AvailabilitySlot[]; sheetsConfigured?: boolean }) => {
+        (data: {
+          slots?: AvailabilitySlot[];
+          closedDates?: string[];
+          sheetsConfigured?: boolean;
+        }) => {
           if (cancelled) return;
           if (Array.isArray(data.slots)) {
             setSlots(data.slots);
+          }
+          if (Array.isArray(data.closedDates)) {
+            setClosedDates(data.closedDates);
           }
           if (typeof data.sheetsConfigured === "boolean") {
             setSheetsConfigured(data.sheetsConfigured);
@@ -162,7 +171,21 @@ export function CalendlyBooking() {
     return () => {
       cancelled = true;
     };
-  }, [activeQueryKey, selectedDate, technicianId]);
+  }, [activeQueryKey, selectedDate, technicianId, viewMonthKey]);
+
+  const closedDateSet = useMemo(() => new Set(closedDates), [closedDates]);
+  const isMonthFullyClosed = useMemo(() => {
+    const days = new Date(Date.UTC(viewYear, viewMonth + 1, 0)).getUTCDate();
+    let hasOpenFutureDay = false;
+    for (let day = 1; day <= days; day++) {
+      const dateStr = toDateString(viewYear, viewMonth, day);
+      if (dateStr >= todayStr && !closedDateSet.has(dateStr)) {
+        hasOpenFutureDay = true;
+        break;
+      }
+    }
+    return !hasOpenFutureDay;
+  }, [closedDateSet, todayStr, viewMonth, viewYear]);
 
   const selectedTech =
     technicians.find((t) => t.id === technicianId) ?? technicians[0];
@@ -507,26 +530,31 @@ export function CalendlyBooking() {
                     const dayNum = idx + 1;
                     const dateStr = toDateString(viewYear, viewMonth, dayNum);
                     const isPast = dateStr < todayStr;
-                    const isSelected = dateStr === selectedDate;
+                    const isClosed = closedDateSet.has(dateStr);
+                    const isDisabled = isPast || isClosed;
+                    const isSelected = dateStr === selectedDate && !isClosed;
                     const isToday = dateStr === todayStr;
 
                     return (
                       <button
                         key={dateStr}
                         type="button"
-                        disabled={isPast}
+                        disabled={isDisabled}
                         onClick={() => {
                           setSelectedDate(dateStr);
                           setPendingTime(null);
                           setSelectedTime(null);
                         }}
                         aria-pressed={isSelected}
+                        title={isClosed ? "Closed for bookings" : undefined}
                         className={`relative mx-auto flex h-10 w-10 items-center justify-center rounded-full text-sm font-medium transition-colors ${
                           isSelected
                             ? "bg-[#3a271c] font-semibold text-[#faf7f4]"
-                            : isPast
-                              ? "cursor-not-allowed text-[#6b5747]/35"
-                              : "text-[#2b1b12] hover:bg-[#efe5d8]"
+                            : isClosed
+                              ? "cursor-not-allowed text-[#6b5747]/35 line-through"
+                              : isPast
+                                ? "cursor-not-allowed text-[#6b5747]/35"
+                                : "text-[#2b1b12] hover:bg-[#efe5d8]"
                         }`}
                       >
                         {dayNum}
@@ -540,6 +568,12 @@ export function CalendlyBooking() {
                     );
                   })}
                 </div>
+                {isMonthFullyClosed ? (
+                  <p className="mt-4 rounded-xl border border-[#2b1b12]/12 bg-[#f5efe6] px-3.5 py-2.5 text-xs text-[#5c493a]">
+                    Bookings for {monthLabel} are currently closed. Please
+                    check another month.
+                  </p>
+                ) : null}
               </div>
 
               {/* Time Slots Column */}
@@ -552,6 +586,11 @@ export function CalendlyBooking() {
                   {loadingSlots ? (
                     <p className="py-6 text-sm text-[#6b5747]">
                       Checking available slots…
+                    </p>
+                  ) : closedDateSet.has(selectedDate) ? (
+                    <p className="rounded-xl border border-[#2b1b12]/12 bg-[#f5efe6] px-4 py-4 text-xs leading-relaxed text-[#5c493a]">
+                      Bookings are closed on this date. Please select another
+                      available day from the calendar.
                     </p>
                   ) : (
                     slots.map((slot) => {
