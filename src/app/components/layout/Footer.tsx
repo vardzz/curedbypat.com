@@ -11,8 +11,8 @@ export function Footer() {
           <Image
             src="/banner.png"
             alt={siteConfig.name}
-            width={1954}
-            height={557}
+            width={2089}
+            height={623}
             quality={100}
             className="h-12 w-auto object-contain drop-shadow-[0_1px_3px_rgba(0,0,0,0.3)] sm:h-14"
           />

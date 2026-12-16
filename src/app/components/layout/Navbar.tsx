@@ -43,8 +43,8 @@ export function Navbar() {
           <Image
             src="/banner.png"
             alt={siteConfig.name}
-            width={1954}
-            height={557}
+            width={2089}
+            height={623}
             quality={100}
             priority
             className="h-10 w-auto object-contain drop-shadow-[0_1px_2px_rgba(0,0,0,0.22)] sm:h-12"
