@@ -39,7 +39,7 @@ export function Gallery() {
             href={instagramCatalogue.href}
             target="_blank"
             rel="noopener noreferrer"
-            className="bg-surface inline-flex min-h-[44px] items-center gap-3 rounded-full border border-[#2b1b12]/15 px-6 py-3 text-sm font-medium text-[#2b1b12] shadow-xs transition-colors hover:bg-[#efe5d8]"
+            className="inline-flex min-h-[44px] items-center gap-3 rounded-full border border-[#2b1b12]/15 bg-[#faf6f0] px-6 py-3 text-sm font-medium text-[#2b1b12] shadow-xs transition-colors hover:bg-[#efe5d8]"
           >
             <svg
               viewBox="0 0 24 24"

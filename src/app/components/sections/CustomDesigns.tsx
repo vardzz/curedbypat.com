@@ -14,7 +14,7 @@ export function CustomDesigns() {
     >
       <Container>
         {/* Beacons-inspired 50/50 split editorial card */}
-        <div className="grid grid-cols-1 overflow-hidden rounded-3xl border border-[#2b1b12]/12 bg-[#efe5d8] shadow-[0_12px_36px_rgba(43,27,18,0.08)] md:grid-cols-2">
+        <div className="grid grid-cols-1 overflow-hidden rounded-3xl border border-[#2b1b12]/12 bg-[#faf6f0] shadow-[0_12px_36px_rgba(43,27,18,0.08)] md:grid-cols-2">
           <div className="relative min-h-[260px] bg-[#eadccb] md:min-h-[380px]">
             <Image
               src="/gallery/4735dc1d.webp"
