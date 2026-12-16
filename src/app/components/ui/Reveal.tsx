@@ -1,13 +1,20 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 
 type RevealProps = {
   children: ReactNode;
   className?: string;
+  variant?: "silk" | "curtain";
+  delayMs?: number;
 };
 
-export function Reveal({ children, className = "" }: RevealProps) {
+export function Reveal({
+  children,
+  className = "",
+  variant = "silk",
+  delayMs = 0,
+}: RevealProps) {
   const ref = useRef<HTMLDivElement>(null);
   const [isVisible, setIsVisible] = useState(false);
 
@@ -32,18 +39,25 @@ export function Reveal({ children, className = "" }: RevealProps) {
           }
         }
       },
-      { threshold: 0.04, rootMargin: "0px 0px 40px 0px" },
+      { threshold: 0.06, rootMargin: "0px 0px -24px 0px" },
     );
 
     observer.observe(el);
     return () => observer.disconnect();
   }, []);
 
+  const baseClass = variant === "curtain" ? "reveal-curtain" : "reveal";
+  const style =
+    delayMs > 0
+      ? ({ "--reveal-delay": `${delayMs}ms` } as CSSProperties)
+      : undefined;
+
   return (
     <div
       ref={ref}
       data-visible={isVisible ? "true" : "false"}
-      className={`reveal ${className}`}
+      style={style}
+      className={`${baseClass} ${className}`}
     >
       {children}
     </div>

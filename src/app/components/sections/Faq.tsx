@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import { ChevronDown } from "lucide-react";
 import { Container } from "@/app/components/ui/Container";
 import { faqItems } from "@/app/content/faq";
@@ -29,7 +30,11 @@ export function Faq() {
 
           <div className="divide-y divide-[#2b1b12]/12 border-y border-[#2b1b12]/12 lg:col-span-8">
             {faqItems.map((item, index) => (
-              <details key={item.id} className="group py-2">
+              <details
+                key={item.id}
+                className="group reveal-item py-2"
+                style={{ "--stagger-index": index } as CSSProperties}
+              >
                 <summary className="flex min-h-[48px] cursor-pointer list-none items-center justify-between gap-4 py-3 text-left">
                   <span className="flex items-baseline gap-5 sm:gap-8">
                     <span className="shrink-0 font-serif text-lg font-medium text-[#7a4e36] tabular-nums">

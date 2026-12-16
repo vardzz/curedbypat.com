@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import { Container } from "@/app/components/ui/Container";
 import { TechnicianCard } from "@/app/components/ui/TechnicianCard";
 import { technicians } from "@/app/content/technicians";
@@ -34,8 +35,14 @@ export function Technicians() {
         </div>
 
         <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
-          {technicians.map((technician) => (
-            <TechnicianCard key={technician.id} technician={technician} />
+          {technicians.map((technician, index) => (
+            <div
+              key={technician.id}
+              className="reveal-item"
+              style={{ "--stagger-index": index } as CSSProperties}
+            >
+              <TechnicianCard technician={technician} />
+            </div>
           ))}
         </div>
       </Container>

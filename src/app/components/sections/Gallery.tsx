@@ -1,6 +1,7 @@
 import { ArrowUpRight } from "lucide-react";
 import { Container } from "@/app/components/ui/Container";
 import { GalleryGrid } from "@/app/components/ui/GalleryGrid";
+import { Reveal } from "@/app/components/ui/Reveal";
 import { galleryItems } from "@/app/content/gallery";
 import { siteConfig } from "@/app/content/site";
 
@@ -28,7 +29,9 @@ export function Gallery() {
         </div>
       </Container>
 
-      <GalleryGrid items={galleryItems} />
+      <Reveal variant="curtain" delayMs={120}>
+        <GalleryGrid items={galleryItems} />
+      </Reveal>
 
       {instagramCatalogue ? (
         <Container className="mt-10 flex justify-center">

@@ -113,23 +113,63 @@
 @media (scripting: enabled) {
   .reveal {
     opacity: 0;
-    transform: translateY(10px);
+    transform: translateY(20px);
+    filter: blur(4px);
     transition:
-      opacity 400ms cubic-bezier(0.22, 1, 0.36, 1),
-      transform 400ms cubic-bezier(0.22, 1, 0.36, 1);
-    will-change: opacity, transform;
+      opacity 850ms cubic-bezier(0.16, 1, 0.3, 1) var(--reveal-delay, 0ms),
+      transform 850ms cubic-bezier(0.16, 1, 0.3, 1) var(--reveal-delay, 0ms),
+      filter 850ms cubic-bezier(0.16, 1, 0.3, 1) var(--reveal-delay, 0ms);
+    will-change: opacity, transform, filter;
   }
 
   .reveal[data-visible="true"] {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
+  }
+
+  .reveal-curtain {
+    opacity: 0;
+    clip-path: inset(8% 0 0 0);
+    transform: scale(1.03);
+    transition:
+      opacity 950ms cubic-bezier(0.16, 1, 0.3, 1) var(--reveal-delay, 0ms),
+      clip-path 950ms cubic-bezier(0.16, 1, 0.3, 1) var(--reveal-delay, 0ms),
+      transform 950ms cubic-bezier(0.16, 1, 0.3, 1) var(--reveal-delay, 0ms);
+    will-change: opacity, clip-path, transform;
+  }
+
+  .reveal-curtain[data-visible="true"] {
+    opacity: 1;
+    clip-path: inset(0 0 0 0);
+    transform: scale(1);
+  }
+
+  .reveal .reveal-item {
+    opacity: 0;
+    transform: translateY(16px);
+    transition:
+      opacity 750ms cubic-bezier(0.16, 1, 0.3, 1)
+        calc(var(--stagger-index, 0) * 90ms + 120ms),
+      transform 750ms cubic-bezier(0.16, 1, 0.3, 1)
+        calc(var(--stagger-index, 0) * 90ms + 120ms);
+    will-change: opacity, transform;
+  }
+
+  .reveal[data-visible="true"] .reveal-item {
     opacity: 1;
     transform: translateY(0);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .reveal {
+  .reveal,
+  .reveal-curtain,
+  .reveal .reveal-item {
     opacity: 1 !important;
     transform: none !important;
+    filter: none !important;
+    clip-path: none !important;
     transition: none !important;
   }
 }
