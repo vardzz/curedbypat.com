@@ -70,9 +70,9 @@ export function HeroShowcase() {
 
           <h1
             id="hero-heading"
-            className="font-serif text-5xl leading-[1.03] font-medium tracking-[-0.02em] text-[#faf7f4] sm:text-6xl xl:text-[4.25rem]"
+            className="font-script text-6xl leading-[1.08] font-normal text-[#faf7f4] sm:text-7xl xl:text-[4.75rem]"
           >
-            Cured <em className="font-normal italic">by</em> Pat
+            Cured by Pat
           </h1>
 
           <p className="font-serif text-xl text-[#faf7f4]/90 italic sm:text-2xl">
