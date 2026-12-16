@@ -5,16 +5,18 @@ import { services } from "@/app/content/services";
 import { technicians } from "@/app/content/technicians";
 import {
   getTimeSlotsForTechnician,
+  isDateOutsideBookingWindow,
   isSlotInPastForToday,
 } from "@/app/lib/booking-slots";
 import { validateBookingDetails } from "@/app/lib/booking-validation";
 import {
   appendBookingToSheet,
-  getBookedSlotsForDate,
+  checkBookingGuards,
   getClosedSlotsForDate,
   isClientBlocked,
   isGoogleSheetsConfigured,
 } from "@/app/lib/google-sheets";
+import { checkRateLimit, getClientIp } from "@/app/lib/rate-limit";
 
 type BookingRequestBody = {
   date?: string;
@@ -27,7 +29,24 @@ type BookingRequestBody = {
   email?: string;
   phone?: string;
   notes?: string;
+  website?: string;
+  formStartedAt?: number;
 };
+
+const MAX_PAYLOAD_BYTES = 8192;
+const MIN_FORM_FILL_MS = 1500;
+const MAX_FORM_AGE_MS = 24 * 60 * 60 * 1000;
+
+function isSameOriginRequest(request: Request): boolean {
+  const origin = request.headers.get("origin");
+  const host = request.headers.get("host");
+  if (!origin || !host) return true;
+  try {
+    return new URL(origin).host === host;
+  } catch {
+    return false;
+  }
+}
 
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -42,12 +61,79 @@ function createReferenceCode(): string {
 }
 
 export async function POST(request: Request) {
+  if (!isSameOriginRequest(request)) {
+    return NextResponse.json(
+      { error: "Forbidden request origin." },
+      { status: 403 },
+    );
+  }
+
+  const contentLength = Number(request.headers.get("content-length") ?? "0");
+  if (contentLength > MAX_PAYLOAD_BYTES) {
+    return NextResponse.json(
+      { error: "Request payload too large." },
+      { status: 413 },
+    );
+  }
+
+  const clientIp = getClientIp(request);
+  const burstLimit = checkRateLimit(`book-burst:${clientIp}`, 2, 30_000);
+  if (!burstLimit.allowed) {
+    return NextResponse.json(
+      {
+        error:
+          "You are submitting too quickly. Please wait a moment before trying again.",
+      },
+      {
+        status: 429,
+        headers: { "Retry-After": String(burstLimit.retryAfterSeconds) },
+      },
+    );
+  }
+
+  const windowLimit = checkRateLimit(
+    `book-window:${clientIp}`,
+    5,
+    10 * 60_000,
+  );
+  if (!windowLimit.allowed) {
+    return NextResponse.json(
+      {
+        error:
+          "Too many booking attempts from your connection. Please try again in a few minutes.",
+      },
+      {
+        status: 429,
+        headers: { "Retry-After": String(windowLimit.retryAfterSeconds) },
+      },
+    );
+  }
+
   let body: BookingRequestBody;
   try {
     body = (await request.json()) as BookingRequestBody;
   } catch {
     return NextResponse.json(
       { error: "Invalid JSON payload." },
+      { status: 400 },
+    );
+  }
+
+  // Honeypot field: real users never see or fill this input.
+  if (typeof body.website === "string" && body.website.trim().length > 0) {
+    return NextResponse.json(
+      { error: "Unable to process booking request." },
+      { status: 400 },
+    );
+  }
+
+  // Timing check: reject instant automated submissions.
+  const startedAt =
+    typeof body.formStartedAt === "number" ? body.formStartedAt : 0;
+  const elapsed = Date.now() - startedAt;
+  if (startedAt <= 0 || elapsed < MIN_FORM_FILL_MS || elapsed > MAX_FORM_AGE_MS) {
+    return NextResponse.json(
+      { error: "Please complete the booking form and try again." },
       { status: 400 },
     );
   }
@@ -63,9 +149,9 @@ export async function POST(request: Request) {
   const phone = body.phone?.trim() ?? "";
   const notes = body.notes?.trim() ?? "";
 
-  if (!DATE_PATTERN.test(date)) {
+  if (!DATE_PATTERN.test(date) || isDateOutsideBookingWindow(date)) {
     return NextResponse.json(
-      { error: "Please select a valid appointment date." },
+      { error: "Please select a valid appointment date within the next 90 days." },
       { status: 400 },
     );
   }
@@ -160,8 +246,37 @@ export async function POST(request: Request) {
       );
     }
 
-    const existingBooked = await getBookedSlotsForDate(date, technician.id);
-    if (existingBooked.includes(time)) {
+    const guards = await checkBookingGuards({
+      date,
+      time,
+      technicianId: technician.id,
+      phone,
+      instagramHandle,
+      email,
+    });
+
+    if (guards.globalFloodDetected) {
+      return NextResponse.json(
+        {
+          error:
+            "Our booking system is experiencing high traffic right now. Please try again in a few minutes or message @curedbypat.x on Instagram.",
+        },
+        { status: 429, headers: { "Retry-After": "300" } },
+      );
+    }
+
+    if (guards.clientLimitReached) {
+      return NextResponse.json(
+        {
+          error:
+            guards.clientLimitReason ??
+            "Booking limit reached for your contact details.",
+        },
+        { status: 429 },
+      );
+    }
+
+    if (guards.slotTaken) {
       return NextResponse.json(
         {
           error:

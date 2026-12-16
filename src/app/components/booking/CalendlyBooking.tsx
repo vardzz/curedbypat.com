@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -29,6 +29,7 @@ import { siteConfig } from "@/app/content/site";
 import { technicians } from "@/app/content/technicians";
 import {
   getManilaTodayString,
+  getMaxBookingDateString,
   getTimeSlotLabel,
   getTimeSlotsForTechnician,
   isSlotInPastForToday,
@@ -91,6 +92,7 @@ export function CalendlyBooking() {
   }, [initialTechParam]);
 
   const todayStr = useMemo(() => getManilaTodayString(), []);
+  const maxDateStr = useMemo(() => getMaxBookingDateString(), []);
   const [todayYear, todayMonth] = useMemo(() => {
     const [y, m] = todayStr.split("-").map(Number);
     return [y, m - 1];
@@ -143,6 +145,8 @@ export function CalendlyBooking() {
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
   const [notes, setNotes] = useState("");
+  const [website, setWebsite] = useState("");
+  const formStartedAtRef = useRef<number>(0);
   const [fieldErrors, setFieldErrors] = useState<BookingFieldErrors>({});
   const [submitting, setSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -249,6 +253,12 @@ export function CalendlyBooking() {
     }
   };
 
+  useEffect(() => {
+    if (step === "details") {
+      formStartedAtRef.current = Date.now();
+    }
+  }, [step]);
+
   const handleConfirmSlot = (timeValue: string) => {
     setSelectedTime(timeValue);
     setErrorMessage(null);
@@ -329,6 +339,8 @@ export function CalendlyBooking() {
           phone,
           email,
           notes,
+          website,
+          formStartedAt: formStartedAtRef.current,
         }),
       });
 
@@ -542,8 +554,9 @@ export function CalendlyBooking() {
                     const dayNum = idx + 1;
                     const dateStr = toDateString(viewYear, viewMonth, dayNum);
                     const isPast = dateStr < todayStr;
+                    const isBeyondWindow = dateStr > maxDateStr;
                     const isClosed = closedDateSet.has(dateStr);
-                    const isDisabled = isPast || isClosed;
+                    const isDisabled = isPast || isBeyondWindow || isClosed;
                     const isSelected = dateStr === selectedDate && !isClosed;
                     const isToday = dateStr === todayStr;
 
@@ -564,7 +577,7 @@ export function CalendlyBooking() {
                             ? "bg-[#3a271c] font-semibold text-[#faf7f4]"
                             : isClosed
                               ? "cursor-not-allowed text-[#6b5747]/35 line-through"
-                              : isPast
+                              : isPast || isBeyondWindow
                                 ? "cursor-not-allowed text-[#6b5747]/35"
                                 : "text-[#2b1b12] hover:bg-[#efe5d8]"
                         }`}
@@ -664,6 +677,19 @@ export function CalendlyBooking() {
             <h2 className="font-serif text-2xl font-medium text-[#2b1b12] sm:text-3xl">
               Enter Your Details
             </h2>
+
+            <div className="sr-only" aria-hidden="true">
+              <label htmlFor="booking-website">Website</label>
+              <input
+                id="booking-website"
+                name="website"
+                type="text"
+                tabIndex={-1}
+                autoComplete="off"
+                value={website}
+                onChange={(e) => setWebsite(e.target.value)}
+              />
+            </div>
 
             {errorMessage ? (
               <div

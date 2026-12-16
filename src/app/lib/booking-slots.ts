@@ -79,3 +79,21 @@ export function isSlotInPastForToday(
   // Require at least 60 minutes lead time for same-day bookings
   return slotMinutes <= getManilaCurrentMinutes() + 60;
 }
+
+export const MAX_ADVANCE_BOOKING_DAYS = 90;
+
+export function getMaxBookingDateString(): string {
+  const today = getManilaTodayString();
+  const [y, m, d] = today.split("-").map(Number);
+  const dt = new Date(Date.UTC(y, m - 1, d + MAX_ADVANCE_BOOKING_DAYS));
+  const year = dt.getUTCFullYear();
+  const month = String(dt.getUTCMonth() + 1).padStart(2, "0");
+  const day = String(dt.getUTCDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
+
+export function isDateOutsideBookingWindow(dateStr: string): boolean {
+  const today = getManilaTodayString();
+  const maxDate = getMaxBookingDateString();
+  return dateStr < today || dateStr > maxDate;
+}

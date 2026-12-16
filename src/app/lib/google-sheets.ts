@@ -1,6 +1,9 @@
 import crypto from "node:crypto";
 import { technicians } from "@/app/content/technicians";
-import { getTimeSlotsForTechnician } from "@/app/lib/booking-slots";
+import {
+  getManilaTodayString,
+  getTimeSlotsForTechnician,
+} from "@/app/lib/booking-slots";
 
 export type SheetBookingRow = {
   referenceCode: string;
@@ -219,6 +222,14 @@ export async function isClientBlocked(client: {
   return false;
 }
 
+function sanitizeSheetCell(value: string): string {
+  if (!value) return "";
+  if (/^[=+\-@\t\r]/.test(value)) {
+    return `'${value}`;
+  }
+  return value;
+}
+
 function extractBookedTimesFromRows(
   rows: string[][],
   date: string,
@@ -268,6 +279,124 @@ export async function getBookedSlotsForDate(
 
   const data = (await res.json()) as { values?: string[][] };
   return extractBookedTimesFromRows(data.values ?? [], date, technicianId);
+}
+
+const MAX_ACTIVE_UPCOMING_BOOKINGS_PER_CLIENT = 2;
+const GLOBAL_FLOOD_WINDOW_MS = 10 * 60 * 1000;
+const GLOBAL_FLOOD_MAX_BOOKINGS = 15;
+
+export async function checkBookingGuards(params: {
+  date: string;
+  time: string;
+  technicianId: string;
+  phone: string;
+  instagramHandle: string;
+  email: string;
+}): Promise<{
+  slotTaken: boolean;
+  clientLimitReached: boolean;
+  clientLimitReason: string | null;
+  globalFloodDetected: boolean;
+}> {
+  const config = getSheetsConfig();
+  if (!config) {
+    return {
+      slotTaken: false,
+      clientLimitReached: false,
+      clientLimitReason: null,
+      globalFloodDetected: false,
+    };
+  }
+
+  const token = await getAccessToken(config.clientEmail, config.privateKey);
+  const url = `https://sheets.googleapis.com/v4/spreadsheets/${config.sheetId}/values/${encodeURIComponent(SHEET_RANGE)}`;
+
+  const res = await fetch(url, {
+    headers: { Authorization: `Bearer ${token}` },
+    cache: "no-store",
+  });
+
+  if (!res.ok) {
+    const text = await res.text();
+    throw new Error(`Google Sheets read failed (${res.status}): ${text}`);
+  }
+
+  const data = (await res.json()) as { values?: string[][] };
+  const rows = data.values ?? [];
+  const today = getManilaTodayString();
+  const nowMs = Date.now();
+
+  const targetPhone = normalizePhone(params.phone);
+  const targetIg = normalizeInstagram(params.instagramHandle);
+  const targetEmail = normalizeEmail(params.email);
+
+  let slotTaken = false;
+  let sameDayClientBooking = false;
+  let activeUpcomingClientBookings = 0;
+  let recentGlobalBookings = 0;
+
+  for (const row of rows.slice(1)) {
+    const createdAtRaw = (row[1] ?? "").trim();
+    const status = (row[2] ?? "").trim().toLowerCase();
+    const rowDate = normalizeSheetDate(row[3] ?? "");
+    const rowTime = normalizeSheetTime(row[4] ?? "");
+    const rowTechId = (row[5] ?? "").trim().toLowerCase();
+
+    if (createdAtRaw) {
+      const createdMs = Date.parse(createdAtRaw);
+      if (!Number.isNaN(createdMs) && nowMs - createdMs <= GLOBAL_FLOOD_WINDOW_MS) {
+        recentGlobalBookings += 1;
+      }
+    }
+
+    if (status === "cancelled" || status === "declined") {
+      continue;
+    }
+
+    if (
+      rowDate === params.date &&
+      rowTime === params.time &&
+      rowTechId === params.technicianId.toLowerCase()
+    ) {
+      slotTaken = true;
+    }
+
+    if (rowDate >= today) {
+      const rowIg = normalizeInstagram(row[13] ?? "");
+      const rowEmail = normalizeEmail(row[14] ?? "");
+      const rowPhone = normalizePhone(row[15] ?? "");
+
+      const matchesClient =
+        (targetPhone && rowPhone && targetPhone === rowPhone) ||
+        (targetIg && rowIg && targetIg === rowIg) ||
+        (targetEmail && rowEmail && targetEmail === rowEmail);
+
+      if (matchesClient) {
+        activeUpcomingClientBookings += 1;
+        if (rowDate === params.date) {
+          sameDayClientBooking = true;
+        }
+      }
+    }
+  }
+
+  let clientLimitReason: string | null = null;
+  if (sameDayClientBooking) {
+    clientLimitReason =
+      "You already have an active booking on this date. Message @curedbypat.x on Instagram if you need to modify it.";
+  } else if (
+    activeUpcomingClientBookings >= MAX_ACTIVE_UPCOMING_BOOKINGS_PER_CLIENT
+  ) {
+    clientLimitReason =
+      "You already have 2 active upcoming bookings. Please message @curedbypat.x on Instagram for additional appointments.";
+  }
+
+  return {
+    slotTaken,
+    clientLimitReached: clientLimitReason !== null,
+    clientLimitReason,
+    globalFloodDetected: recentGlobalBookings >= GLOBAL_FLOOD_MAX_BOOKINGS,
+  };
 }
 
 type ClosedDateRule = {
@@ -538,11 +667,13 @@ export async function appendBookingToSheet(
       booking.removalId,
       booking.removalLabel,
       String(booking.estimatedPrice),
-      booking.customerName,
-      booking.instagramHandle,
-      booking.email,
-      booking.phone,
-      booking.notes,
+      booking.customerName ? sanitizeSheetCell(booking.customerName) : "",
+      booking.instagramHandle
+        ? sanitizeSheetCell(booking.instagramHandle)
+        : "",
+      booking.email ? sanitizeSheetCell(booking.email) : "",
+      booking.phone ? sanitizeSheetCell(booking.phone) : "",
+      booking.notes ? sanitizeSheetCell(booking.notes) : "",
     ],
   ];
 

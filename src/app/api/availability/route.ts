@@ -7,11 +7,24 @@ import {
   getAvailabilityData,
   isGoogleSheetsConfigured,
 } from "@/app/lib/google-sheets";
+import { checkRateLimit, getClientIp } from "@/app/lib/rate-limit";
 
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 const MONTH_PATTERN = /^\d{4}-\d{2}$/;
 
 export async function GET(request: Request) {
+  const clientIp = getClientIp(request);
+  const rateLimit = checkRateLimit(`avail:${clientIp}`, 60, 60_000);
+  if (!rateLimit.allowed) {
+    return NextResponse.json(
+      { error: "Too many availability requests. Please wait a moment." },
+      {
+        status: 429,
+        headers: { "Retry-After": String(rateLimit.retryAfterSeconds) },
+      },
+    );
+  }
+
   const { searchParams } = new URL(request.url);
   const date = searchParams.get("date") ?? "";
   const tech = searchParams.get("tech") ?? "";
