@@ -9,7 +9,7 @@ export function Pricing() {
     <section
       id="pricing"
       aria-labelledby="pricing-heading"
-      className="relative border-t border-[#2b1b12]/15 bg-[#3a271c] bg-[url('/brand/gingham.webp')] bg-[length:280px_auto] py-16 md:py-24"
+      className="relative border-t border-[#2b1b12]/15 bg-[#3a271c] py-16 md:py-24"
     >
       <Container>
         <div className="mx-auto max-w-4xl rounded-3xl border border-[#2b1b12]/12 bg-[#faf6f0] px-5 py-12 text-[#2b1b12] shadow-[0_24px_60px_rgba(30,27,24,0.28)] sm:px-10 sm:py-16">
