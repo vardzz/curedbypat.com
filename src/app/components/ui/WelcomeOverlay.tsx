@@ -3,8 +3,8 @@
 import { useEffect, useState } from "react";
 import Image from "next/image";
 
-const HOLD_DURATION_MS = 1600;
-const FADE_DURATION_MS = 700;
+const HOLD_DURATION_MS = 1150;
+const FADE_DURATION_MS = 350;
 
 export function WelcomeOverlay() {
   const [phase, setPhase] = useState<"visible" | "fading" | "done">("visible");
@@ -41,7 +41,7 @@ export function WelcomeOverlay() {
   return (
     <div
       aria-hidden="true"
-      className={`fixed inset-0 z-50 flex items-center justify-center bg-[#1e1b18]/65 px-6 backdrop-blur-md transition-[opacity,transform] duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] will-change-[opacity] ${
+      className={`fixed inset-0 z-50 flex items-center justify-center bg-[#1e1b18]/65 px-6 backdrop-blur-md transition-[opacity,transform] duration-350 ease-[cubic-bezier(0.16,1,0.3,1)] will-change-[opacity] ${
         phase === "fading"
           ? "pointer-events-none scale-[1.02] opacity-0"
           : "scale-100 opacity-100"
