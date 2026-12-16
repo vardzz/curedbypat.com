@@ -386,23 +386,19 @@ export function CalendlyBooking() {
       {/* Left Calendly Info & Service Sidebar */}
       <aside className="flex flex-col justify-between gap-6 rounded-t-3xl border-b border-[#2b1b12]/12 bg-[#efe5d8]/65 p-6 sm:p-8 lg:col-span-4 lg:rounded-l-3xl lg:rounded-tr-none lg:border-r lg:border-b-0">
         <div className="space-y-6">
-          <div className="flex items-center gap-3">
+          <div className="space-y-1.5">
+            <p className="text-[11px] font-semibold tracking-[0.2em] text-[#6b5747] uppercase">
+              Appointment Booking
+            </p>
+            <h1 className="sr-only">{siteConfig.name}</h1>
             <Image
-              src="/official-logo.png"
-              alt="Cured by Pat logo"
-              width={64}
-              height={64}
+              src="/banner.png"
+              alt={siteConfig.name}
+              width={2089}
+              height={623}
               quality={100}
-              className="h-14 w-14 shrink-0 object-contain sm:h-16 sm:w-16"
+              className="h-12 w-auto object-contain sm:h-14"
             />
-            <div>
-              <p className="text-[11px] font-semibold tracking-[0.2em] text-[#6b5747] uppercase">
-                Appointment Booking
-              </p>
-              <h1 className="font-serif text-2xl font-medium text-[#2b1b12]">
-                {siteConfig.name}
-              </h1>
-            </div>
           </div>
 
           <div className="space-y-2 border-y border-[#2b1b12]/12 py-4 text-xs text-[#5c493a]">
