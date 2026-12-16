@@ -427,10 +427,10 @@ export function CalendlyBooking() {
             </p>
             <h1 className="sr-only">{siteConfig.name}</h1>
             <Image
-              src="/banner.png"
+              src="/official-logo.png"
               alt={siteConfig.name}
-              width={2089}
-              height={623}
+              width={512}
+              height={512}
               quality={100}
               className="h-10 w-auto object-contain sm:h-12"
             />
