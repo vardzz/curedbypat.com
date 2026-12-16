@@ -11,7 +11,6 @@ import {
   Download,
   MapPin,
   Sparkles,
-  X,
 } from "lucide-react";
 import {
   Card,
@@ -121,14 +120,6 @@ export function BookingConfirmationModal({
                 {siteConfig.name}
               </span>
             </div>
-            <button
-              type="button"
-              onClick={onClose}
-              aria-label="Close confirmation modal"
-              className="inline-flex min-h-[38px] min-w-[38px] items-center justify-center rounded-full border border-[#2b1b12]/12 text-[#2b1b12] transition-colors hover:bg-[#efe5d8]"
-            >
-              <X className="h-4 w-4" aria-hidden="true" />
-            </button>
           </div>
 
           {/* Scrollable confirmation body */}
