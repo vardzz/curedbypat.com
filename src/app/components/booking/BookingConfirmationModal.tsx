@@ -109,18 +109,13 @@ export function BookingConfirmationModal({
         <div className="flex max-h-[92dvh] flex-col">
           {/* Top sticky modal bar */}
           <div className="bg-surface flex items-center justify-between border-b border-[#2b1b12]/10 px-5 py-3 sm:px-7">
-            <div className="flex items-center gap-2.5">
-              <Image
-                src="/official-logo.png"
-                alt="Cured by Pat logo"
-                width={40}
-                height={40}
-                className="h-9 w-9 shrink-0 object-contain"
-              />
-              <span className="font-display text-xs font-semibold tracking-[0.22em] text-[#400000] uppercase">
-                {siteConfig.name}
-              </span>
-            </div>
+            <Image
+              src="/official-logo.png"
+              alt={siteConfig.name}
+              width={40}
+              height={40}
+              className="h-9 w-9 shrink-0 object-contain"
+            />
           </div>
 
           {/* Scrollable confirmation body */}

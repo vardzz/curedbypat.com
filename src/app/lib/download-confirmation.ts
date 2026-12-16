@@ -71,6 +71,17 @@ export async function downloadBookingConfirmation(
     await document.fonts.ready;
   }
 
+  const rootStyles = getComputedStyle(document.documentElement);
+  const sansFont =
+    rootStyles.getPropertyValue("--font-sans").trim() ||
+    '"DM Sans", Arial, sans-serif';
+  const serifFont =
+    rootStyles.getPropertyValue("--font-serif").trim() ||
+    '"Playfair Display", Georgia, serif';
+  const scriptFont =
+    rootStyles.getPropertyValue("--font-script").trim() ||
+    '"Pinyon Script", Georgia, serif';
+
   // Mobile-first logical width (760px) rendered at 2x Retina (1520px)
   // so text remains crisp and readable on phone screens without zooming.
   const width = 760;
@@ -86,7 +97,7 @@ export async function downloadBookingConfirmation(
   const mCtx = measureCanvas.getContext("2d");
   if (!mCtx) return;
 
-  mCtx.font = '500 19px "DM Sans", Arial, sans-serif';
+  mCtx.font = `500 19px ${sansFont}`;
   const addressLines = measureWrappedLines(
     mCtx,
     `Address: ${siteConfig.location ?? ""}`,
@@ -119,7 +130,7 @@ export async function downloadBookingConfirmation(
     "3. Message @curedbypat.x on Instagram with this pass & your nail inspo photo.",
     "4. Come alone (no companions, kids, or pets) with clean, dry hands.",
   ];
-  mCtx.font = '400 19px "DM Sans", Arial, sans-serif';
+  mCtx.font = `400 19px ${sansFont}`;
   const ruleBlocks = rules.map((rule) => measureWrappedLines(mCtx, rule, innerW));
   const ruleLineH = 26;
   const remindersCardH =
@@ -162,17 +173,17 @@ export async function downloadBookingConfirmation(
   // Brand name
   ctx.textAlign = "center";
   ctx.fillStyle = "#400000";
-  ctx.font = '700 18px "DM Sans", Arial, sans-serif';
+  ctx.font = `700 18px ${sansFont}`;
   ctx.fillText(siteConfig.name.toUpperCase(), width / 2, 144);
 
-  // Script-style serif headline
+  // Calligraphic script headline (Pinyon Script)
   ctx.fillStyle = "#400000";
-  ctx.font = 'italic 600 34px Georgia, "Times New Roman", serif';
-  ctx.fillText("Your nail appointment is confirmed! ♡", width / 2, 194);
+  ctx.font = `400 42px ${scriptFont}`;
+  ctx.fillText("Your nail appointment is confirmed! ♡", width / 2, 198);
 
   // Confirmed subtitle
   ctx.fillStyle = "#5C493A";
-  ctx.font = '400 17px "DM Sans", Arial, sans-serif';
+  ctx.font = `400 17px ${sansFont}`;
   ctx.fillText(
     "Present this confirmation pass upon arrival at the studio.",
     width / 2,
@@ -203,7 +214,7 @@ export async function downloadBookingConfirmation(
 
   ctx.textAlign = "left";
   ctx.fillStyle = "#400000";
-  ctx.font = '700 16px "DM Sans", Arial, sans-serif';
+  ctx.font = `700 16px ${sansFont}`;
   ctx.fillText("APPOINTMENT PASS", innerX, passCardY + 38);
 
   // Reference pill in Pass Header
@@ -232,11 +243,11 @@ export async function downloadBookingConfirmation(
 
   ctx.textAlign = "left";
   ctx.fillStyle = "#6B5747";
-  ctx.font = '600 15px "DM Sans", Arial, sans-serif';
+  ctx.font = `600 15px ${sansFont}`;
   ctx.fillText("DATE & TIME", innerX + 18, schedY + 24);
 
   ctx.fillStyle = "#2B1B12";
-  ctx.font = '700 22px "DM Sans", Arial, sans-serif';
+  ctx.font = `600 22px ${serifFont}`;
   ctx.fillText(
     `${booking.readableDate} · ${booking.timeLabel}`,
     innerX + 18,
@@ -254,12 +265,12 @@ export async function downloadBookingConfirmation(
   detailRows.forEach(([label, value], idx) => {
     ctx.textAlign = "left";
     ctx.fillStyle = "#6B5747";
-    ctx.font = '500 19px "DM Sans", Arial, sans-serif';
+    ctx.font = `500 19px ${sansFont}`;
     ctx.fillText(label, innerX, rowY);
 
     ctx.textAlign = "right";
     ctx.fillStyle = "#2B1B12";
-    ctx.font = '700 20px "DM Sans", Arial, sans-serif';
+    ctx.font = `600 21px ${serifFont}`;
     ctx.fillText(value, cardX + cardW - 28, rowY);
 
     if (idx < detailRows.length - 1) {
@@ -285,12 +296,12 @@ export async function downloadBookingConfirmation(
 
   ctx.textAlign = "left";
   ctx.fillStyle = "#6B5747";
-  ctx.font = '600 18px "DM Sans", Arial, sans-serif';
+  ctx.font = `600 18px ${sansFont}`;
   ctx.fillText("Estimated starting rate", innerX, rateRowY + 36);
 
   ctx.textAlign = "right";
   ctx.fillStyle = "#400000";
-  ctx.font = '700 26px "DM Sans", Arial, sans-serif';
+  ctx.font = `600 26px ${serifFont}`;
   ctx.fillText(
     formatPeso(booking.estimatedPrice),
     cardX + cardW - 28,
@@ -307,11 +318,11 @@ export async function downloadBookingConfirmation(
 
   ctx.textAlign = "left";
   ctx.fillStyle = "#400000";
-  ctx.font = '700 16px "DM Sans", Arial, sans-serif';
+  ctx.font = `700 16px ${sansFont}`;
   ctx.fillText("GETTING TO OUR STUDIO", innerX, studioCardY + 38);
 
   ctx.fillStyle = "#2B1B12";
-  ctx.font = '500 19px "DM Sans", Arial, sans-serif';
+  ctx.font = `500 19px ${sansFont}`;
   let sy = drawLines(ctx, addressLines, innerX, studioCardY + 74, studioLineH);
   sy += 10;
   ctx.fillStyle = "#5C493A";
@@ -328,20 +339,20 @@ export async function downloadBookingConfirmation(
 
   ctx.textAlign = "left";
   ctx.fillStyle = "#400000";
-  ctx.font = '700 16px "DM Sans", Arial, sans-serif';
+  ctx.font = `700 16px ${sansFont}`;
   ctx.fillText("BEFORE YOUR NAIL APPOINTMENT", innerX, remindersCardY + 38);
 
   ctx.fillStyle = "#2B1B12";
-  ctx.font = '400 19px "DM Sans", Arial, sans-serif';
+  ctx.font = `400 19px ${sansFont}`;
   let ry = remindersCardY + 74;
   for (const lines of ruleBlocks) {
     ry = drawLines(ctx, lines, innerX, ry, ruleLineH) + 12;
   }
 
-  // Footer sign-off
+  // Footer sign-off (Pinyon Script)
   ctx.textAlign = "center";
   ctx.fillStyle = "#400000";
-  ctx.font = 'italic 500 22px Georgia, "Times New Roman", serif';
+  ctx.font = `400 30px ${scriptFont}`;
   ctx.fillText(
     "Thank you for choosing Cured by Pat. See you soon, babe! ♡",
     width / 2,
