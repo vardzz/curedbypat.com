@@ -1,7 +1,13 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { CalendarDays, ChevronLeft, ChevronRight } from "lucide-react";
+import {
+  CalendarDays,
+  Check,
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+} from "lucide-react";
 
 type DateOfBirthPickerProps = {
   id: string;
@@ -54,6 +60,7 @@ export function DateOfBirthPicker({
 }: DateOfBirthPickerProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
+  const [openMenu, setOpenMenu] = useState<"month" | "year" | null>(null);
 
   const now = useMemo(() => new Date(), []);
   const currentYear = now.getFullYear();
@@ -93,6 +100,7 @@ export function DateOfBirthPicker({
         containerRef.current &&
         !containerRef.current.contains(e.target as Node)
       ) {
+        setOpenMenu(null);
         setOpen(false);
         onBlur?.();
       }
@@ -100,8 +108,12 @@ export function DateOfBirthPicker({
 
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
-        setOpen(false);
-        onBlur?.();
+        if (openMenu) {
+          setOpenMenu(null);
+        } else {
+          setOpen(false);
+          onBlur?.();
+        }
       }
     };
 
@@ -111,7 +123,7 @@ export function DateOfBirthPicker({
       document.removeEventListener("mousedown", handlePointerDown);
       document.removeEventListener("keydown", handleKeyDown);
     };
-  }, [open, onBlur]);
+  }, [open, openMenu, onBlur]);
 
   const firstWeekday = new Date(Date.UTC(viewYear, viewMonth, 1)).getUTCDay();
   const daysInMonth = new Date(
@@ -150,7 +162,7 @@ export function DateOfBirthPicker({
         onClick={() => setOpen((prev) => !prev)}
         aria-expanded={open}
         aria-describedby={describedBy}
-        className={`bg-surface flex w-full items-center justify-between gap-2 rounded-xl border px-3.5 py-2.5 text-left text-sm transition-colors ${
+        className={`bg-surface flex w-full cursor-pointer items-center justify-between gap-2 rounded-xl border px-3.5 py-2.5 text-left text-sm transition-colors ${
           hasError
             ? "border-red-700 focus:border-red-700"
             : open
@@ -179,44 +191,150 @@ export function DateOfBirthPicker({
               type="button"
               onClick={handlePrevMonth}
               aria-label="Previous month"
-              className="bg-surface inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[#2b1b12]/12 text-[#2b1b12] transition-colors hover:bg-[#efe5d8]"
+              className="bg-surface inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-[#2b1b12]/12 text-[#2b1b12] transition-colors hover:bg-[#efe5d8]"
             >
               <ChevronLeft className="h-4 w-4" aria-hidden="true" />
             </button>
 
             <div className="flex flex-1 items-center gap-1.5">
-              <select
-                aria-label="Birth month"
-                value={viewMonth}
-                onChange={(e) => setViewMonth(Number(e.target.value))}
-                className="bg-surface h-8 flex-1 rounded-lg border border-[#2b1b12]/15 px-2 text-xs font-medium text-[#2b1b12]"
-              >
-                {MONTHS.map((m, idx) => (
-                  <option key={m} value={idx}>
-                    {m}
-                  </option>
-                ))}
-              </select>
+              {/* Custom Month Dropdown */}
+              <div className="relative flex-1">
+                <button
+                  type="button"
+                  aria-label="Birth month"
+                  aria-haspopup="listbox"
+                  aria-expanded={openMenu === "month"}
+                  onClick={() =>
+                    setOpenMenu((prev) => (prev === "month" ? null : "month"))
+                  }
+                  className={`bg-surface flex h-8 w-full cursor-pointer items-center justify-between gap-1 rounded-lg border px-2.5 text-xs font-medium text-[#2b1b12] transition-colors ${
+                    openMenu === "month"
+                      ? "border-[#3a271c] ring-2 ring-[#3a271c]/15"
+                      : "border-[#2b1b12]/15 hover:border-[#2b1b12]/35"
+                  }`}
+                >
+                  <span className="truncate">{MONTHS[viewMonth]}</span>
+                  <ChevronDown
+                    aria-hidden="true"
+                    className={`h-3.5 w-3.5 shrink-0 text-[#6b5747] transition-transform duration-200 ${
+                      openMenu === "month" ? "rotate-180" : ""
+                    }`}
+                  />
+                </button>
 
-              <select
-                aria-label="Birth year"
-                value={viewYear}
-                onChange={(e) => setViewYear(Number(e.target.value))}
-                className="bg-surface h-8 w-[76px] rounded-lg border border-[#2b1b12]/15 px-2 text-xs font-medium text-[#2b1b12]"
-              >
-                {years.map((y) => (
-                  <option key={y} value={y}>
-                    {y}
-                  </option>
-                ))}
-              </select>
+                {openMenu === "month" ? (
+                  <ul
+                    role="listbox"
+                    aria-label="Select birth month"
+                    className="absolute left-0 z-50 mt-1.5 max-h-52 w-36 overflow-auto rounded-2xl border border-[#2b1b12]/12 bg-[#faf6f0] p-1.5 shadow-[0_16px_40px_rgba(30,27,24,0.18)]"
+                  >
+                    {MONTHS.map((m, idx) => {
+                      const isSelected = idx === viewMonth;
+                      return (
+                        <li
+                          key={m}
+                          role="option"
+                          aria-selected={isSelected}
+                        >
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setViewMonth(idx);
+                              setOpenMenu(null);
+                            }}
+                            className={`flex w-full cursor-pointer items-center gap-2 rounded-xl px-2.5 py-1.5 text-left text-xs transition-colors ${
+                              isSelected
+                                ? "bg-[#3a271c] font-semibold text-[#faf7f4]"
+                                : "text-[#2b1b12] hover:bg-[#efe5d8]"
+                            }`}
+                          >
+                            <Check
+                              aria-hidden="true"
+                              className={`h-3 w-3 shrink-0 ${
+                                isSelected ? "opacity-100" : "opacity-0"
+                              }`}
+                            />
+                            <span className="truncate">{m}</span>
+                          </button>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                ) : null}
+              </div>
+
+              {/* Custom Year Dropdown */}
+              <div className="relative w-[78px]">
+                <button
+                  type="button"
+                  aria-label="Birth year"
+                  aria-haspopup="listbox"
+                  aria-expanded={openMenu === "year"}
+                  onClick={() =>
+                    setOpenMenu((prev) => (prev === "year" ? null : "year"))
+                  }
+                  className={`bg-surface flex h-8 w-full cursor-pointer items-center justify-between gap-1 rounded-lg border px-2.5 text-xs font-medium text-[#2b1b12] transition-colors ${
+                    openMenu === "year"
+                      ? "border-[#3a271c] ring-2 ring-[#3a271c]/15"
+                      : "border-[#2b1b12]/15 hover:border-[#2b1b12]/35"
+                  }`}
+                >
+                  <span>{viewYear}</span>
+                  <ChevronDown
+                    aria-hidden="true"
+                    className={`h-3.5 w-3.5 shrink-0 text-[#6b5747] transition-transform duration-200 ${
+                      openMenu === "year" ? "rotate-180" : ""
+                    }`}
+                  />
+                </button>
+
+                {openMenu === "year" ? (
+                  <ul
+                    role="listbox"
+                    aria-label="Select birth year"
+                    className="absolute right-0 z-50 mt-1.5 max-h-52 w-24 overflow-auto rounded-2xl border border-[#2b1b12]/12 bg-[#faf6f0] p-1.5 shadow-[0_16px_40px_rgba(30,27,24,0.18)]"
+                  >
+                    {years.map((y) => {
+                      const isSelected = y === viewYear;
+                      return (
+                        <li
+                          key={y}
+                          role="option"
+                          aria-selected={isSelected}
+                        >
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setViewYear(y);
+                              setOpenMenu(null);
+                            }}
+                            className={`flex w-full cursor-pointer items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-left text-xs transition-colors ${
+                              isSelected
+                                ? "bg-[#3a271c] font-semibold text-[#faf7f4]"
+                                : "text-[#2b1b12] hover:bg-[#efe5d8]"
+                            }`}
+                          >
+                            <Check
+                              aria-hidden="true"
+                              className={`h-3 w-3 shrink-0 ${
+                                isSelected ? "opacity-100" : "opacity-0"
+                              }`}
+                            />
+                            <span>{y}</span>
+                          </button>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                ) : null}
+              </div>
             </div>
 
             <button
               type="button"
               onClick={handleNextMonth}
               aria-label="Next month"
-              className="bg-surface inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[#2b1b12]/12 text-[#2b1b12] transition-colors hover:bg-[#efe5d8]"
+              className="bg-surface inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-[#2b1b12]/12 text-[#2b1b12] transition-colors hover:bg-[#efe5d8]"
             >
               <ChevronRight className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -255,10 +373,10 @@ export function DateOfBirthPicker({
                   aria-pressed={isSelected}
                   className={`flex h-8 w-8 items-center justify-center rounded-lg text-xs font-medium transition-colors ${
                     isSelected
-                      ? "bg-[#3a271c] font-semibold text-[#faf7f4]"
+                      ? "cursor-pointer bg-[#3a271c] font-semibold text-[#faf7f4]"
                       : isFuture
                         ? "cursor-not-allowed text-[#6b5747]/35"
-                        : "text-[#2b1b12] hover:bg-[#efe5d8]"
+                        : "cursor-pointer text-[#2b1b12] hover:bg-[#efe5d8]"
                   }`}
                 >
                   {dayNum}
