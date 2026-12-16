@@ -17,7 +17,7 @@ export function Navbar() {
     const updateContrast = () => {
       const hero = document.getElementById("hero");
       if (!hero) {
-        setIsLightBg(false);
+        setIsLightBg(true);
         return;
       }
       const rect = hero.getBoundingClientRect();
