@@ -7,30 +7,26 @@ export function Footer() {
   return (
     <footer className="border-t border-[#faf7f4]/10 bg-[#1e1b18] py-12 text-[#faf7f4]">
       <Container className="flex flex-col gap-8 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex items-center gap-4">
+        <div className="space-y-3">
           <Image
-            src="/official-logo.png"
-            alt="Cured by Pat logo"
-            width={64}
-            height={64}
-            className="h-14 w-14 shrink-0 object-contain drop-shadow-[0_1px_3px_rgba(0,0,0,0.3)]"
+            src="/banner.png"
+            alt={siteConfig.name}
+            width={1954}
+            height={557}
+            quality={100}
+            className="h-12 w-auto object-contain drop-shadow-[0_1px_3px_rgba(0,0,0,0.3)] sm:h-14"
           />
-          <div className="space-y-1">
-            <p className="font-script text-3xl tracking-wide text-[#faf7f4]">
-              {siteConfig.name}
-            </p>
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#faf7f4]/70">
-              <span>{siteConfig.tagline}</span>
-              {siteConfig.location ? (
-                <>
-                  <span aria-hidden="true">•</span>
-                  <span className="inline-flex items-center gap-1">
-                    <MapPin className="h-3 w-3 shrink-0" aria-hidden="true" />
-                    {siteConfig.location}
-                  </span>
-                </>
-              ) : null}
-            </div>
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#faf7f4]/70">
+            <span>{siteConfig.tagline}</span>
+            {siteConfig.location ? (
+              <>
+                <span aria-hidden="true">•</span>
+                <span className="inline-flex items-center gap-1">
+                  <MapPin className="h-3 w-3 shrink-0" aria-hidden="true" />
+                  {siteConfig.location}
+                </span>
+              </>
+            ) : null}
           </div>
         </div>
 
