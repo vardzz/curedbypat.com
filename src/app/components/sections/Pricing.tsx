@@ -15,7 +15,7 @@ export function Pricing() {
         <div className="bg-surface mx-auto max-w-4xl rounded-3xl border border-[#2b1b12]/12 px-5 py-12 text-[#2b1b12] shadow-[0_12px_36px_rgba(43,27,18,0.06)] sm:px-10 sm:py-16">
           {/* Carrd-inspired signature header */}
           <div className="mx-auto max-w-xl text-center">
-            <p className="font-carrd-script text-2xl leading-relaxed text-[#400000] sm:text-4xl">
+            <p className="font-script text-4xl leading-snug text-[#400000] sm:text-5xl">
               Service Menu &amp; Pricing
             </p>
             <h2
