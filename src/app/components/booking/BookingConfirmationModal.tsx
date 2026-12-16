@@ -9,6 +9,7 @@ import {
   CheckCircle2,
   Copy,
   Download,
+  Loader2,
   MapPin,
   Sparkles,
 } from "lucide-react";
@@ -340,11 +341,16 @@ export function BookingConfirmationModal({
               type="button"
               onClick={handleDownload}
               disabled={downloading}
+              aria-busy={downloading}
               aria-label="Download booking confirmation copy"
               title="Download booking confirmation"
               className="inline-flex min-h-[42px] min-w-[42px] shrink-0 items-center justify-center rounded-full border border-[#400000]/20 bg-[#f5eae4] text-[#400000] transition-colors hover:bg-[#ead8ce] disabled:opacity-60"
             >
-              <Download className="h-4 w-4" aria-hidden="true" />
+              {downloading ? (
+                <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+              ) : (
+                <Download className="h-4 w-4" aria-hidden="true" />
+              )}
             </button>
 
             <div className="flex flex-nowrap items-center gap-2">

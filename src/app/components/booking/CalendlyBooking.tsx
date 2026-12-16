@@ -13,6 +13,7 @@ import {
   ChevronRight,
   Clock,
   Globe,
+  Loader2,
   MapPin,
 } from "lucide-react";
 import {
@@ -618,9 +619,25 @@ export function CalendlyBooking() {
 
                 <div className="mt-4 space-y-2.5">
                   {loadingSlots ? (
-                    <p className="py-6 text-sm text-[#6b5747]">
-                      Checking available slots…
-                    </p>
+                    <div
+                      role="status"
+                      aria-live="polite"
+                      className="space-y-2.5"
+                    >
+                      <p className="flex items-center gap-2 pb-1 text-xs font-medium text-[#6b5747]">
+                        <Loader2
+                          className="h-3.5 w-3.5 animate-spin text-[#7a4e36]"
+                          aria-hidden="true"
+                        />
+                        <span>Checking available slots…</span>
+                      </p>
+                      {Array.from({ length: 4 }).map((_, idx) => (
+                        <div
+                          key={idx}
+                          className="h-[44px] w-full animate-pulse rounded-xl border border-[#2b1b12]/8 bg-[#efe5d8]/75"
+                        />
+                      ))}
+                    </div>
                   ) : closedDateSet.has(selectedDate) ? (
                     <p className="rounded-xl border border-[#2b1b12]/12 bg-[#f5efe6] px-4 py-4 text-xs leading-relaxed text-[#5c493a]">
                       Bookings are closed on this date. Please select another
@@ -948,12 +965,23 @@ export function CalendlyBooking() {
             <button
               type="submit"
               disabled={submitting}
-              className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full bg-[#3a271c] px-7 py-3 text-sm font-semibold text-[#faf7f4] transition-colors hover:bg-[#4b3426] disabled:opacity-60"
+              aria-busy={submitting}
+              className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full bg-[#3a271c] px-7 py-3 text-sm font-semibold text-[#faf7f4] transition-colors hover:bg-[#4b3426] disabled:opacity-75"
             >
-              <span>
-                {submitting ? "Saving Appointment…" : "Confirm Booking"}
-              </span>
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              {submitting ? (
+                <>
+                  <Loader2
+                    className="h-4 w-4 animate-spin"
+                    aria-hidden="true"
+                  />
+                  <span>Saving Appointment…</span>
+                </>
+              ) : (
+                <>
+                  <span>Confirm Booking</span>
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </>
+              )}
             </button>
           </form>
         ) : null}
