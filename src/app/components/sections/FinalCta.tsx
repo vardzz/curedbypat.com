@@ -34,7 +34,7 @@ export function FinalCta() {
             </p>
           ) : null}
 
-          <p className="font-carrd-script mt-5 text-xl text-[#400000] sm:text-2xl">
+          <p className="font-script mt-5 text-3xl text-[#400000] sm:text-4xl">
             Book your appointment
           </p>
 
