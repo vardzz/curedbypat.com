@@ -196,3 +196,20 @@
 .animate-booking-shake {
   animation: booking-shake 450ms cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
 }
+
+@keyframes welcome-focus {
+  0% {
+    opacity: 0;
+    transform: translateY(10px) scale(0.96);
+    filter: blur(6px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0);
+  }
+}
+
+.animate-welcome-focus {
+  animation: welcome-focus 750ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}

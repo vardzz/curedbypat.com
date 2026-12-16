@@ -8,6 +8,7 @@ import { Pricing } from "@/app/components/sections/Pricing";
 import { Removal } from "@/app/components/sections/Removal";
 import { Technicians } from "@/app/components/sections/Technicians";
 import { Reveal } from "@/app/components/ui/Reveal";
+import { WelcomeOverlay } from "@/app/components/ui/WelcomeOverlay";
 import { buildJsonLd } from "@/app/lib/jsonld";
 
 export default function Home() {
@@ -15,6 +16,7 @@ export default function Home() {
 
   return (
     <main>
+      <WelcomeOverlay />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
