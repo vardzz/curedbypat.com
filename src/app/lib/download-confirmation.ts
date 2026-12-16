@@ -15,6 +15,36 @@ function drawRoundedRect(
   ctx.closePath();
 }
 
+function drawMapPinIcon(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  size: number,
+  color: string,
+) {
+  const s = size / 24;
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(s, s);
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 2;
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+
+  ctx.beginPath();
+  ctx.moveTo(20, 10);
+  ctx.bezierCurveTo(20, 16, 12, 22, 12, 22);
+  ctx.bezierCurveTo(12, 22, 4, 16, 4, 10);
+  ctx.arc(12, 10, 8, Math.PI, 0, false);
+  ctx.closePath();
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.arc(12, 10, 3, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.restore();
+}
+
 function measureWrappedLines(
   ctx: CanvasRenderingContext2D,
   text: string,
@@ -316,10 +346,11 @@ export async function downloadBookingConfirmation(
   ctx.lineWidth = 1.5;
   ctx.stroke();
 
+  drawMapPinIcon(ctx, innerX - 1, studioCardY + 23, 17, "#400000");
   ctx.textAlign = "left";
   ctx.fillStyle = "#400000";
   ctx.font = `700 16px ${sansFont}`;
-  ctx.fillText("GETTING TO OUR STUDIO", innerX, studioCardY + 38);
+  ctx.fillText("GETTING TO OUR STUDIO", innerX + 22, studioCardY + 38);
 
   ctx.fillStyle = "#2B1B12";
   ctx.font = `500 19px ${sansFont}`;
