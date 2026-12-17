@@ -10,7 +10,6 @@ export const siteConfig: SiteConfig = {
     "Every set at Cured by Pat is finished with careful preparation, attention to detail, and our signature clean manicure approach. Explore our nailtechs, their specializations, and starting rates below.",
   nav: [
     { label: "Nailtechs", href: "/#technicians" },
-    { label: "Pricing", href: "/#pricing" },
     { label: "Removal", href: "/#removal" },
     { label: "Gallery", href: "/#gallery" },
     { label: "FAQ", href: "/#faq" },

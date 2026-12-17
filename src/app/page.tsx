@@ -4,7 +4,6 @@ import { FinalCta } from "@/app/components/sections/FinalCta";
 import { Gallery } from "@/app/components/sections/Gallery";
 import { Hero } from "@/app/components/sections/Hero";
 import { Notes } from "@/app/components/sections/Notes";
-import { Pricing } from "@/app/components/sections/Pricing";
 import { Removal } from "@/app/components/sections/Removal";
 import { Technicians } from "@/app/components/sections/Technicians";
 import { Reveal } from "@/app/components/ui/Reveal";
@@ -24,9 +23,6 @@ export default function Home() {
       <Hero />
       <Reveal>
         <Technicians />
-      </Reveal>
-      <Reveal>
-        <Pricing />
       </Reveal>
       <Reveal>
         <Removal />
