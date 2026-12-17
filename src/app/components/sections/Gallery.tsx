@@ -39,7 +39,7 @@ export function Gallery() {
             href={instagramCatalogue.href}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex min-h-[44px] items-center gap-3 rounded-full border border-[#2b1b12]/15 bg-[#faf6f0] px-6 py-3 text-sm font-medium text-[#2b1b12] shadow-xs transition-colors hover:bg-[#efe5d8]"
+            className="inline-flex min-h-[44px] w-full max-w-md items-center justify-between gap-3 rounded-2xl border border-[#2b1b12]/15 bg-[#faf6f0] px-4 py-3 text-xs leading-snug font-medium text-[#2b1b12] shadow-xs transition-colors hover:bg-[#efe5d8] sm:w-auto sm:max-w-none sm:justify-center sm:rounded-full sm:px-6 sm:py-3 sm:text-sm"
           >
             <svg
               viewBox="0 0 24 24"
@@ -55,7 +55,7 @@ export function Gallery() {
               <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
               <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
             </svg>
-            <span>
+            <span className="flex-1 text-center sm:flex-initial">
               Visit{" "}
               <strong className="font-semibold text-[#7a4e36]">
                 {instagramCatalogue.label}
