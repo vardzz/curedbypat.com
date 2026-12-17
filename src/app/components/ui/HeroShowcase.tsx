@@ -6,26 +6,26 @@ const HERO_SETS = [
   {
     id: "russian-manicure",
     label: "Russian Manicure",
-    src: "/gallery/b7946652.webp",
-    alt: "Russian Manicure — sheer nude and warm bronze chrome nails",
+    src: "/gallery/russian-manicure.webp",
+    alt: "Russian Manicure — clean cuticle prep and polished nail finish",
   },
   {
     id: "smart-dry-pedicure",
     label: "Smart Dry Pedicure",
-    src: "/gallery/0b1e3e02.webp",
-    alt: "Smart Dry Pedicure — polka-dot French tips with 3D floral accents",
+    src: "/gallery/smart-dry-pedicure.webp",
+    alt: "Smart Dry Pedicure — detailed foot care and pedicure finish",
   },
   {
     id: "custom-art",
     label: "Custom Art",
-    src: "/gallery/4735dc1d.webp",
-    alt: "Custom Art — 3D sculpted bear charms and micro-gemstones",
+    src: "/gallery/custom-art.webp",
+    alt: "Custom Art — bespoke hand-painted nail art set",
   },
   {
     id: "soft-hard-gel-extensions",
     label: "Soft Gel / Hard Gel Extensions",
-    src: "/gallery/78e13012.webp",
-    alt: "Soft Gel / Hard Gel Extensions — glossy gold swirl and stained-glass nail art",
+    src: "/gallery/soft-gel-hard-gel.webp",
+    alt: "Soft Gel / Hard Gel Extensions — structured gel nail extensions",
   },
 ] as const;
 
