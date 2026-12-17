@@ -128,7 +128,7 @@ export async function POST(request: Request) {
   }
 
   let body: BookingRequestBody;
-  let nailInspoFile: File | null = null;
+  let nailInspoFiles: File[] = [];
   let downpaymentFile: File | null = null;
 
   try {
@@ -157,9 +157,11 @@ export async function POST(request: Request) {
         website: getString("website"),
         formStartedAt: Number(getString("formStartedAt") ?? "0"),
       };
-      const inspoEntry = formData.get("nailInspo");
+      const inspoEntries = formData
+        .getAll("nailInspo")
+        .filter((entry): entry is File => entry instanceof File);
       const dpEntry = formData.get("downpayment");
-      nailInspoFile = inspoEntry instanceof File ? inspoEntry : null;
+      nailInspoFiles = inspoEntries;
       downpaymentFile = dpEntry instanceof File ? dpEntry : null;
     } else {
       body = (await request.json()) as BookingRequestBody;
@@ -285,9 +287,16 @@ export async function POST(request: Request) {
     );
   }
 
-  if (!nailInspoFile) {
+  if (nailInspoFiles.length === 0) {
     return NextResponse.json(
-      { error: "Please upload a screenshot of your nail inspiration." },
+      { error: "Please upload at least 1 nail inspiration photo (up to 3)." },
+      { status: 400 },
+    );
+  }
+
+  if (nailInspoFiles.length > 3) {
+    return NextResponse.json(
+      { error: "You can upload a maximum of 3 nail inspiration photos." },
       { status: 400 },
     );
   }
@@ -299,12 +308,21 @@ export async function POST(request: Request) {
     );
   }
 
-  const validatedInspo = await validateUploadedImage(
-    nailInspoFile,
-    "Nail inspo screenshot",
-  );
-  if ("error" in validatedInspo) {
-    return NextResponse.json({ error: validatedInspo.error }, { status: 400 });
+  const validatedInspos: Array<{
+    bytes: Uint8Array;
+    contentType: string;
+    ext: string;
+  }> = [];
+
+  for (let i = 0; i < nailInspoFiles.length; i++) {
+    const result = await validateUploadedImage(
+      nailInspoFiles[i],
+      `Nail inspo image ${i + 1}`,
+    );
+    if ("error" in result) {
+      return NextResponse.json({ error: result.error }, { status: 400 });
+    }
+    validatedInspos.push(result);
   }
 
   const validatedDownpayment = await validateUploadedImage(
@@ -415,12 +433,16 @@ export async function POST(request: Request) {
     const estimatedPrice = basePrice + (removal?.price ?? 0);
     const referenceCode = createReferenceCode();
 
-    const [nailInspoUrl, downpaymentUrl] = await Promise.all([
-      uploadImageToBlob({
-        pathname: `bookings/${date}/${referenceCode}-inspo.${validatedInspo.ext}`,
-        bytes: validatedInspo.bytes,
-        contentType: validatedInspo.contentType,
-      }),
+    const [nailInspoUrls, downpaymentUrl] = await Promise.all([
+      Promise.all(
+        validatedInspos.map((inspo, idx) =>
+          uploadImageToBlob({
+            pathname: `bookings/${date}/${referenceCode}-inspo-${idx + 1}.${inspo.ext}`,
+            bytes: inspo.bytes,
+            contentType: inspo.contentType,
+          }),
+        ),
+      ),
       uploadImageToBlob({
         pathname: `bookings/${date}/${referenceCode}-downpayment.${validatedDownpayment.ext}`,
         bytes: validatedDownpayment.bytes,
@@ -451,12 +473,14 @@ export async function POST(request: Request) {
       claimPiercingPromo,
       cancellationAgreed,
       liabilityAgreed,
-      nailInspoUrl,
+      nailInspoUrls,
       downpaymentUrl,
     });
 
     if (conflict) {
-      await deleteBlobs([nailInspoUrl, downpaymentUrl]).catch(() => undefined);
+      await deleteBlobs([...nailInspoUrls, downpaymentUrl]).catch(
+        () => undefined,
+      );
       return NextResponse.json(
         {
           error:
