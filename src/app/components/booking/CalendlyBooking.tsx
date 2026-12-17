@@ -14,6 +14,7 @@ import {
   ChevronRight,
   Clock,
   Globe,
+  ImagePlus,
   Loader2,
   MapPin,
   X,
@@ -44,6 +45,7 @@ import {
   type BookingFieldErrors,
   type BookingFieldName,
 } from "@/app/lib/booking-validation";
+import { compressImageForUpload } from "@/app/lib/compress-image";
 import { formatPeso } from "@/app/lib/format";
 
 type AvailabilitySlot = {
@@ -153,6 +155,8 @@ export function CalendlyBooking() {
   const [claimPiercingPromo, setClaimPiercingPromo] = useState(false);
   const [cancellationAgreed, setCancellationAgreed] = useState(false);
   const [liabilityAgreed, setLiabilityAgreed] = useState(false);
+  const [nailInspoFile, setNailInspoFile] = useState<File | null>(null);
+  const [downpaymentFile, setDownpaymentFile] = useState<File | null>(null);
   const [notes, setNotes] = useState("");
   const [website, setWebsite] = useState("");
   const formStartedAtRef = useRef<number>(0);
@@ -362,33 +366,60 @@ export function CalendlyBooking() {
       return;
     }
 
+    if (!nailInspoFile) {
+      setToastError({
+        id: Date.now(),
+        title: "Nail Inspo Required",
+        message: "Please upload a screenshot of your nail inspiration.",
+        isSlotConflict: false,
+      });
+      return;
+    }
+
+    if (!downpaymentFile) {
+      setToastError({
+        id: Date.now(),
+        title: "Downpayment Proof Required",
+        message: "Please upload your downpayment screenshot.",
+        isSlotConflict: false,
+      });
+      return;
+    }
+
     setFieldErrors({});
     setSubmitting(true);
     setToastError(null);
 
     try {
+      const [compressedInspo, compressedDownpayment] = await Promise.all([
+        compressImageForUpload(nailInspoFile),
+        compressImageForUpload(downpaymentFile),
+      ]);
+
+      const formData = new FormData();
+      formData.set("date", selectedDate);
+      formData.set("time", selectedTime);
+      formData.set("technicianId", technicianId);
+      formData.set("serviceId", serviceId);
+      formData.set("removalId", removalId);
+      formData.set("customerName", customerName);
+      formData.set("instagramHandle", instagramHandle);
+      formData.set("phone", phone);
+      formData.set("email", email);
+      formData.set("dateOfBirth", dateOfBirth);
+      formData.set("clientAddress", clientAddress);
+      formData.set("claimPiercingPromo", String(claimPiercingPromo));
+      formData.set("cancellationAgreed", String(cancellationAgreed));
+      formData.set("liabilityAgreed", String(liabilityAgreed));
+      formData.set("notes", notes);
+      formData.set("website", website);
+      formData.set("formStartedAt", String(formStartedAtRef.current));
+      formData.set("nailInspo", compressedInspo);
+      formData.set("downpayment", compressedDownpayment);
+
       const res = await fetch("/api/bookings", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          date: selectedDate,
-          time: selectedTime,
-          technicianId,
-          serviceId,
-          removalId,
-          customerName,
-          instagramHandle,
-          phone,
-          email,
-          dateOfBirth,
-          clientAddress,
-          claimPiercingPromo,
-          cancellationAgreed,
-          liabilityAgreed,
-          notes,
-          website,
-          formStartedAt: formStartedAtRef.current,
-        }),
+        body: formData,
       });
 
       const data = (await res.json()) as ConfirmedBooking & { error?: string };
@@ -1013,6 +1044,99 @@ export function CalendlyBooking() {
                     {fieldErrors.clientAddress}
                   </p>
                 ) : null}
+              </div>
+            </div>
+
+            {/* Screenshot Uploads */}
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div>
+                <span className="block text-xs font-semibold tracking-wide text-[#4a3628]">
+                  Nail Inspo Screenshot *
+                </span>
+                <label
+                  htmlFor="nail-inspo-upload"
+                  className="bg-surface mt-1.5 flex min-h-[56px] cursor-pointer items-center justify-between gap-3 rounded-xl border border-dashed border-[#2b1b12]/25 px-3.5 py-2.5 text-xs transition-colors hover:border-[#3a271c] hover:bg-[#efe5d8]/35"
+                >
+                  <span className="flex min-w-0 items-center gap-2.5">
+                    <ImagePlus
+                      className="h-4 w-4 shrink-0 text-[#7a4e36]"
+                      aria-hidden="true"
+                    />
+                    <span className="truncate text-[#2b1b12]">
+                      {nailInspoFile
+                        ? `${nailInspoFile.name} (${Math.max(1, Math.round(nailInspoFile.size / 1024))} KB)`
+                        : "Upload nail inspo (JPG, PNG, WebP)"}
+                    </span>
+                  </span>
+                  {nailInspoFile ? (
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        setNailInspoFile(null);
+                      }}
+                      aria-label="Remove nail inspo screenshot"
+                      className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[#6b5747] hover:bg-[#efe5d8] hover:text-[#2b1b12]"
+                    >
+                      <X className="h-3.5 w-3.5" aria-hidden="true" />
+                    </button>
+                  ) : null}
+                </label>
+                <input
+                  id="nail-inspo-upload"
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  onChange={(e) => {
+                    const file = e.target.files?.[0] ?? null;
+                    setNailInspoFile(file);
+                  }}
+                  className="sr-only"
+                />
+              </div>
+
+              <div>
+                <span className="block text-xs font-semibold tracking-wide text-[#4a3628]">
+                  Downpayment Screenshot *
+                </span>
+                <label
+                  htmlFor="downpayment-upload"
+                  className="bg-surface mt-1.5 flex min-h-[56px] cursor-pointer items-center justify-between gap-3 rounded-xl border border-dashed border-[#2b1b12]/25 px-3.5 py-2.5 text-xs transition-colors hover:border-[#3a271c] hover:bg-[#efe5d8]/35"
+                >
+                  <span className="flex min-w-0 items-center gap-2.5">
+                    <ImagePlus
+                      className="h-4 w-4 shrink-0 text-[#7a4e36]"
+                      aria-hidden="true"
+                    />
+                    <span className="truncate text-[#2b1b12]">
+                      {downpaymentFile
+                        ? `${downpaymentFile.name} (${Math.max(1, Math.round(downpaymentFile.size / 1024))} KB)`
+                        : "Upload downpayment receipt (JPG, PNG, WebP)"}
+                    </span>
+                  </span>
+                  {downpaymentFile ? (
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        setDownpaymentFile(null);
+                      }}
+                      aria-label="Remove downpayment screenshot"
+                      className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[#6b5747] hover:bg-[#efe5d8] hover:text-[#2b1b12]"
+                    >
+                      <X className="h-3.5 w-3.5" aria-hidden="true" />
+                    </button>
+                  ) : null}
+                </label>
+                <input
+                  id="downpayment-upload"
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  onChange={(e) => {
+                    const file = e.target.files?.[0] ?? null;
+                    setDownpaymentFile(file);
+                  }}
+                  className="sr-only"
+                />
               </div>
             </div>
 
