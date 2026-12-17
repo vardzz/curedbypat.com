@@ -28,7 +28,7 @@ export type SheetBookingRow = {
   claimPiercingPromo: boolean;
   cancellationAgreed: boolean;
   liabilityAgreed: boolean;
-  nailInspoUrl: string;
+  nailInspoUrls: string[];
   downpaymentUrl: string;
 };
 
@@ -686,9 +686,9 @@ export async function appendBookingToSheet(
       booking.claimPiercingPromo ? "Yes" : "No",
       booking.cancellationAgreed ? "Yes, I agree." : "No",
       booking.liabilityAgreed ? "Yes, I agree." : "No",
-      booking.nailInspoUrl
-        ? `=HYPERLINK("${booking.nailInspoUrl.replace(/"/g, "%22")}", "View Nail Inspo")`
-        : "",
+      booking.nailInspoUrls.length === 1
+        ? `=HYPERLINK("${booking.nailInspoUrls[0].replace(/"/g, "%22")}", "View Nail Inspo")`
+        : booking.nailInspoUrls.join("\n"),
       booking.downpaymentUrl
         ? `=HYPERLINK("${booking.downpaymentUrl.replace(/"/g, "%22")}", "View Receipt")`
         : "",
