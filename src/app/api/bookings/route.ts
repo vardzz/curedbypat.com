@@ -17,6 +17,12 @@ import {
   isGoogleSheetsConfigured,
 } from "@/app/lib/google-sheets";
 import { checkRateLimit, getClientIp } from "@/app/lib/rate-limit";
+import {
+  deleteBlobs,
+  isVercelBlobConfigured,
+  uploadImageToBlob,
+  validateUploadedImage,
+} from "@/app/lib/vercel-blob";
 
 type BookingRequestBody = {
   date?: string;
@@ -38,7 +44,8 @@ type BookingRequestBody = {
   formStartedAt?: number;
 };
 
-const MAX_PAYLOAD_BYTES = 8192;
+const MAX_JSON_PAYLOAD_BYTES = 8192;
+const MAX_MULTIPART_PAYLOAD_BYTES = 4_718_592; // ~4.5 MB Vercel serverless limit
 const MIN_FORM_FILL_MS = 1500;
 const MAX_FORM_AGE_MS = 24 * 60 * 60 * 1000;
 
@@ -73,10 +80,16 @@ export async function POST(request: Request) {
     );
   }
 
+  const contentType = request.headers.get("content-type") ?? "";
+  const isMultipart = contentType.includes("multipart/form-data");
   const contentLength = Number(request.headers.get("content-length") ?? "0");
-  if (contentLength > MAX_PAYLOAD_BYTES) {
+  const maxBytes = isMultipart
+    ? MAX_MULTIPART_PAYLOAD_BYTES
+    : MAX_JSON_PAYLOAD_BYTES;
+
+  if (contentLength > maxBytes) {
     return NextResponse.json(
-      { error: "Request payload too large." },
+      { error: "Request payload too large. Please upload smaller screenshots." },
       { status: 413 },
     );
   }
@@ -115,11 +128,45 @@ export async function POST(request: Request) {
   }
 
   let body: BookingRequestBody;
+  let nailInspoFile: File | null = null;
+  let downpaymentFile: File | null = null;
+
   try {
-    body = (await request.json()) as BookingRequestBody;
+    if (isMultipart) {
+      const formData = await request.formData();
+      const getString = (key: string) => {
+        const val = formData.get(key);
+        return typeof val === "string" ? val : undefined;
+      };
+      body = {
+        date: getString("date"),
+        time: getString("time"),
+        technicianId: getString("technicianId"),
+        serviceId: getString("serviceId"),
+        removalId: getString("removalId"),
+        customerName: getString("customerName"),
+        instagramHandle: getString("instagramHandle"),
+        email: getString("email"),
+        phone: getString("phone"),
+        dateOfBirth: getString("dateOfBirth"),
+        clientAddress: getString("clientAddress"),
+        claimPiercingPromo: getString("claimPiercingPromo") === "true",
+        cancellationAgreed: getString("cancellationAgreed") === "true",
+        liabilityAgreed: getString("liabilityAgreed") === "true",
+        notes: getString("notes"),
+        website: getString("website"),
+        formStartedAt: Number(getString("formStartedAt") ?? "0"),
+      };
+      const inspoEntry = formData.get("nailInspo");
+      const dpEntry = formData.get("downpayment");
+      nailInspoFile = inspoEntry instanceof File ? inspoEntry : null;
+      downpaymentFile = dpEntry instanceof File ? dpEntry : null;
+    } else {
+      body = (await request.json()) as BookingRequestBody;
+    }
   } catch {
     return NextResponse.json(
-      { error: "Invalid JSON payload." },
+      { error: "Invalid booking payload." },
       { status: 400 },
     );
   }
@@ -238,11 +285,54 @@ export async function POST(request: Request) {
     );
   }
 
+  if (!nailInspoFile) {
+    return NextResponse.json(
+      { error: "Please upload a screenshot of your nail inspiration." },
+      { status: 400 },
+    );
+  }
+
+  if (!downpaymentFile) {
+    return NextResponse.json(
+      { error: "Please upload your downpayment screenshot." },
+      { status: 400 },
+    );
+  }
+
+  const validatedInspo = await validateUploadedImage(
+    nailInspoFile,
+    "Nail inspo screenshot",
+  );
+  if ("error" in validatedInspo) {
+    return NextResponse.json({ error: validatedInspo.error }, { status: 400 });
+  }
+
+  const validatedDownpayment = await validateUploadedImage(
+    downpaymentFile,
+    "Downpayment screenshot",
+  );
+  if ("error" in validatedDownpayment) {
+    return NextResponse.json(
+      { error: validatedDownpayment.error },
+      { status: 400 },
+    );
+  }
+
   if (!isGoogleSheetsConfigured()) {
     return NextResponse.json(
       {
         error:
           "Google Sheets booking database is not configured yet. Please add GOOGLE_SHEET_ID, GOOGLE_SERVICE_ACCOUNT_EMAIL, and GOOGLE_PRIVATE_KEY.",
+      },
+      { status: 503 },
+    );
+  }
+
+  if (!isVercelBlobConfigured()) {
+    return NextResponse.json(
+      {
+        error:
+          "Screenshot storage is not configured yet. Please add BLOB_READ_WRITE_TOKEN.",
       },
       { status: 503 },
     );
@@ -325,6 +415,19 @@ export async function POST(request: Request) {
     const estimatedPrice = basePrice + (removal?.price ?? 0);
     const referenceCode = createReferenceCode();
 
+    const [nailInspoUrl, downpaymentUrl] = await Promise.all([
+      uploadImageToBlob({
+        pathname: `bookings/${date}/${referenceCode}-inspo.${validatedInspo.ext}`,
+        bytes: validatedInspo.bytes,
+        contentType: validatedInspo.contentType,
+      }),
+      uploadImageToBlob({
+        pathname: `bookings/${date}/${referenceCode}-downpayment.${validatedDownpayment.ext}`,
+        bytes: validatedDownpayment.bytes,
+        contentType: validatedDownpayment.contentType,
+      }),
+    ]);
+
     const { conflict } = await appendBookingToSheet({
       referenceCode,
       createdAt: new Date().toISOString(),
@@ -348,9 +451,12 @@ export async function POST(request: Request) {
       claimPiercingPromo,
       cancellationAgreed,
       liabilityAgreed,
+      nailInspoUrl,
+      downpaymentUrl,
     });
 
     if (conflict) {
+      await deleteBlobs([nailInspoUrl, downpaymentUrl]).catch(() => undefined);
       return NextResponse.json(
         {
           error:
