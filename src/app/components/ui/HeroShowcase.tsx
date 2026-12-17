@@ -35,7 +35,7 @@ export function HeroShowcase() {
       <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
         {/* Left: 4 portrait style cards (hover-only, non-clickable) */}
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:col-span-8">
-          {HERO_SETS.map((item, index) => (
+          {HERO_SETS.map((item) => (
             <figure
               key={item.id}
               className="group relative h-[220px] overflow-hidden rounded-xl border border-white/20 opacity-90 transition-all duration-300 hover:-translate-y-1 hover:border-[#faf7f4] hover:opacity-100 hover:ring-2 hover:ring-[#faf7f4] sm:h-[270px] lg:h-[320px] xl:h-[340px]"
@@ -44,8 +44,9 @@ export function HeroShowcase() {
                 src={item.src}
                 alt={item.alt}
                 fill
-                priority={index < 2}
-                sizes="(max-width: 640px) 45vw, (max-width: 1024px) 22vw, 180px"
+                priority
+                quality={100}
+                sizes="(max-width: 640px) 50vw, (max-width: 1024px) 25vw, 320px"
                 className="object-cover transition-transform duration-500 group-hover:scale-105"
               />
               <div
