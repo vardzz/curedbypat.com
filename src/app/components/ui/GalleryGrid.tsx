@@ -20,7 +20,7 @@ export function GalleryGrid({ items }: GalleryGridProps) {
   }
 
   return (
-    <div className="flex snap-x snap-mandatory scroll-pl-4 [scrollbar-width:none] gap-5 overflow-x-auto scroll-smooth pr-0 pl-4 sm:scroll-pl-6 sm:gap-7 sm:pl-6 lg:scroll-pl-[max(2rem,calc((100vw-72rem)/2+2rem))] lg:pl-[max(2rem,calc((100vw-72rem)/2+2rem))] [&::-webkit-scrollbar]:hidden">
+    <div className="flex snap-x snap-mandatory scroll-pl-4 scroll-pr-4 [scrollbar-width:none] gap-5 overflow-x-auto scroll-smooth pr-4 pl-4 sm:scroll-pl-6 sm:scroll-pr-6 sm:gap-7 sm:pr-6 sm:pl-6 lg:scroll-pl-[max(2rem,calc((100vw-72rem)/2+2rem))] lg:scroll-pr-[max(2rem,calc((100vw-72rem)/2+2rem))] lg:pr-[max(2rem,calc((100vw-72rem)/2+2rem))] lg:pl-[max(2rem,calc((100vw-72rem)/2+2rem))] [&::-webkit-scrollbar]:hidden">
       {items.map((item, index) => (
         <div
           key={item.id}
