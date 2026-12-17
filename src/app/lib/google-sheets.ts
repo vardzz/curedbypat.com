@@ -686,8 +686,12 @@ export async function appendBookingToSheet(
       booking.claimPiercingPromo ? "Yes" : "No",
       booking.cancellationAgreed ? "Yes, I agree." : "No",
       booking.liabilityAgreed ? "Yes, I agree." : "No",
-      booking.nailInspoUrl,
-      booking.downpaymentUrl,
+      booking.nailInspoUrl
+        ? `=HYPERLINK("${booking.nailInspoUrl.replace(/"/g, "%22")}", "View Nail Inspo")`
+        : "",
+      booking.downpaymentUrl
+        ? `=HYPERLINK("${booking.downpaymentUrl.replace(/"/g, "%22")}", "View Receipt")`
+        : "",
     ],
   ];
 
