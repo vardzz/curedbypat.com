@@ -42,3 +42,6 @@ next-env.d.ts
 
 # local image optimization inputs
 /src/app/scripts/input/
+
+.vercel
+.env*
