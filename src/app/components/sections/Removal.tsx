@@ -1,4 +1,3 @@
-import Image from "next/image";
 import { Container } from "@/app/components/ui/Container";
 import { removalNotice } from "@/app/content/notes";
 import { removalItems } from "@/app/content/removal";
@@ -34,25 +33,12 @@ export function Removal() {
           </p>
         </div>
 
-        <ul className="space-y-4">
+        <ul className="mx-auto max-w-3xl space-y-4">
           {removalItems.map((item) => (
             <li
               key={item.id}
-              className="flex flex-col gap-4 rounded-2xl border border-[#2b1b12]/10 bg-[#faf6f0] p-4 shadow-[0_6px_20px_rgba(43,27,18,0.05)] sm:flex-row sm:items-center sm:gap-6 sm:p-5"
+              className="flex flex-col gap-4 rounded-2xl border border-[#2b1b12]/10 bg-[#faf6f0] px-6 py-5 shadow-[0_6px_20px_rgba(43,27,18,0.05)] sm:flex-row sm:items-center sm:gap-6 sm:px-8 sm:py-6"
             >
-              {item.image ? (
-                <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-xl border border-[#2b1b12]/8 bg-[#f5efe6] sm:h-24 sm:w-24">
-                  <Image
-                    src={item.image}
-                    alt={item.imageAlt ?? item.label}
-                    fill
-                    quality={100}
-                    sizes="96px"
-                    className="object-cover"
-                  />
-                </div>
-              ) : null}
-
               <div className="flex-1">
                 <h3 className="font-serif text-xl font-medium text-[#2b1b12] sm:text-2xl">
                   {item.label}
@@ -66,10 +52,10 @@ export function Removal() {
 
               <div
                 aria-hidden="true"
-                className="mx-2 h-px bg-[#2b1b12]/12 sm:mx-0 sm:h-14 sm:w-px"
+                className="h-px bg-[#2b1b12]/12 sm:h-12 sm:w-px"
               />
 
-              <p className="shrink-0 px-2 pb-2 font-serif text-xl font-medium text-[#2b1b12] sm:w-28 sm:px-6 sm:pb-0 sm:text-right sm:text-2xl">
+              <p className="shrink-0 font-serif text-xl font-medium text-[#2b1b12] sm:w-24 sm:text-right sm:text-2xl">
                 {formatPeso(item.price)}
               </p>
             </li>
