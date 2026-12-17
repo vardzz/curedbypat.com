@@ -38,21 +38,22 @@ export function Removal() {
           {removalItems.map((item) => (
             <li
               key={item.id}
-              className="flex flex-col gap-4 rounded-2xl border border-[#2b1b12]/10 bg-[#faf6f0] p-2.5 shadow-[0_6px_20px_rgba(43,27,18,0.05)] sm:flex-row sm:items-center sm:gap-6 sm:p-3"
+              className="flex flex-col gap-4 rounded-2xl border border-[#2b1b12]/10 bg-[#faf6f0] p-4 shadow-[0_6px_20px_rgba(43,27,18,0.05)] sm:flex-row sm:items-center sm:gap-6 sm:p-5"
             >
               {item.image ? (
-                <div className="relative h-36 w-full shrink-0 overflow-hidden rounded-xl bg-[#eadccb] sm:h-28 sm:w-52">
+                <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-xl border border-[#2b1b12]/8 bg-[#f5efe6] sm:h-24 sm:w-24">
                   <Image
                     src={item.image}
                     alt={item.imageAlt ?? item.label}
                     fill
-                    sizes="(max-width: 640px) 100vw, 208px"
+                    quality={100}
+                    sizes="96px"
                     className="object-cover"
                   />
                 </div>
               ) : null}
 
-              <div className="flex-1 px-2 sm:px-0">
+              <div className="flex-1">
                 <h3 className="font-serif text-xl font-medium text-[#2b1b12] sm:text-2xl">
                   {item.label}
                 </h3>
