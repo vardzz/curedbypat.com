@@ -155,7 +155,7 @@ export function CalendlyBooking() {
   const [claimPiercingPromo, setClaimPiercingPromo] = useState(false);
   const [cancellationAgreed, setCancellationAgreed] = useState(false);
   const [liabilityAgreed, setLiabilityAgreed] = useState(false);
-  const [nailInspoFile, setNailInspoFile] = useState<File | null>(null);
+  const [nailInspoFiles, setNailInspoFiles] = useState<File[]>([]);
   const [downpaymentFile, setDownpaymentFile] = useState<File | null>(null);
   const [notes, setNotes] = useState("");
   const [website, setWebsite] = useState("");
@@ -366,11 +366,11 @@ export function CalendlyBooking() {
       return;
     }
 
-    if (!nailInspoFile) {
+    if (nailInspoFiles.length === 0) {
       setToastError({
         id: Date.now(),
         title: "Nail Inspo Required",
-        message: "Please upload a screenshot of your nail inspiration.",
+        message: "Please upload at least 1 nail inspiration image (up to 3).",
         isSlotConflict: false,
       });
       return;
@@ -391,8 +391,8 @@ export function CalendlyBooking() {
     setToastError(null);
 
     try {
-      const [compressedInspo, compressedDownpayment] = await Promise.all([
-        compressImageForUpload(nailInspoFile),
+      const [compressedInspos, compressedDownpayment] = await Promise.all([
+        Promise.all(nailInspoFiles.map((file) => compressImageForUpload(file))),
         compressImageForUpload(downpaymentFile),
       ]);
 
@@ -414,7 +414,9 @@ export function CalendlyBooking() {
       formData.set("notes", notes);
       formData.set("website", website);
       formData.set("formStartedAt", String(formStartedAtRef.current));
-      formData.set("nailInspo", compressedInspo);
+      for (const inspo of compressedInspos) {
+        formData.append("nailInspo", inspo);
+      }
       formData.set("downpayment", compressedDownpayment);
 
       const res = await fetch("/api/bookings", {
@@ -1051,7 +1053,7 @@ export function CalendlyBooking() {
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
                 <span className="block text-xs font-semibold tracking-wide text-[#4a3628]">
-                  Nail Inspo Screenshot *
+                  Nail Inspo Screenshots * (up to 3)
                 </span>
                 <label
                   htmlFor="nail-inspo-upload"
@@ -1063,35 +1065,66 @@ export function CalendlyBooking() {
                       aria-hidden="true"
                     />
                     <span className="truncate text-[#2b1b12]">
-                      {nailInspoFile
-                        ? `${nailInspoFile.name} (${Math.max(1, Math.round(nailInspoFile.size / 1024))} KB)`
-                        : "Upload nail inspo (JPG, PNG, WebP)"}
+                      {nailInspoFiles.length === 0
+                        ? "Upload 1–3 nail inspo photos"
+                        : nailInspoFiles.length < 3
+                          ? `Add more (${nailInspoFiles.length}/3 selected)`
+                          : "3/3 nail inspo photos selected"}
                     </span>
                   </span>
-                  {nailInspoFile ? (
-                    <button
-                      type="button"
-                      onClick={(e) => {
-                        e.preventDefault();
-                        setNailInspoFile(null);
-                      }}
-                      aria-label="Remove nail inspo screenshot"
-                      className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[#6b5747] hover:bg-[#efe5d8] hover:text-[#2b1b12]"
-                    >
-                      <X className="h-3.5 w-3.5" aria-hidden="true" />
-                    </button>
-                  ) : null}
                 </label>
                 <input
                   id="nail-inspo-upload"
                   type="file"
+                  multiple
                   accept="image/jpeg,image/png,image/webp"
                   onChange={(e) => {
-                    const file = e.target.files?.[0] ?? null;
-                    setNailInspoFile(file);
+                    const picked = Array.from(e.target.files ?? []);
+                    if (picked.length === 0) return;
+                    setNailInspoFiles((prev) => {
+                      const combined = [...prev];
+                      for (const file of picked) {
+                        if (combined.length >= 3) break;
+                        const exists = combined.some(
+                          (f) => f.name === file.name && f.size === file.size,
+                        );
+                        if (!exists) {
+                          combined.push(file);
+                        }
+                      }
+                      return combined;
+                    });
+                    e.target.value = "";
                   }}
                   className="sr-only"
                 />
+                {nailInspoFiles.length > 0 ? (
+                  <ul className="mt-2 space-y-1.5">
+                    {nailInspoFiles.map((file, idx) => (
+                      <li
+                        key={`${file.name}-${file.size}-${idx}`}
+                        className="bg-surface flex items-center justify-between gap-2 rounded-lg border border-[#2b1b12]/12 px-2.5 py-1.5 text-[11px] text-[#2b1b12]"
+                      >
+                        <span className="truncate">
+                          {idx + 1}. {file.name} (
+                          {Math.max(1, Math.round(file.size / 1024))} KB)
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setNailInspoFiles((prev) =>
+                              prev.filter((_, i) => i !== idx),
+                            )
+                          }
+                          aria-label={`Remove ${file.name}`}
+                          className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[#6b5747] hover:bg-[#efe5d8] hover:text-[#2b1b12]"
+                        >
+                          <X className="h-3 w-3" aria-hidden="true" />
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                ) : null}
               </div>
 
               <div>
