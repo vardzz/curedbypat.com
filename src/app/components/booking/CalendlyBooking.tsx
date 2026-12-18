@@ -157,7 +157,6 @@ export function CalendlyBooking() {
   const [liabilityAgreed, setLiabilityAgreed] = useState(false);
   const [nailInspoFiles, setNailInspoFiles] = useState<File[]>([]);
   const [downpaymentFile, setDownpaymentFile] = useState<File | null>(null);
-  const [notes, setNotes] = useState("");
   const [website, setWebsite] = useState("");
   const formStartedAtRef = useRef<number>(0);
   const [fieldErrors, setFieldErrors] = useState<BookingFieldErrors>({});
@@ -328,7 +327,7 @@ export function CalendlyBooking() {
       email,
       dateOfBirth,
       clientAddress,
-      notes,
+      notes: "",
     });
 
     if (!validation.valid) {
@@ -411,7 +410,7 @@ export function CalendlyBooking() {
       formData.set("claimPiercingPromo", String(claimPiercingPromo));
       formData.set("cancellationAgreed", String(cancellationAgreed));
       formData.set("liabilityAgreed", String(liabilityAgreed));
-      formData.set("notes", notes);
+      formData.set("notes", "");
       formData.set("website", website);
       formData.set("formStartedAt", String(formStartedAtRef.current));
       for (const inspo of compressedInspos) {
@@ -1253,78 +1252,6 @@ export function CalendlyBooking() {
                   </strong>
                 </span>
               </label>
-            </div>
-
-            <div>
-              <label
-                htmlFor="customer-notes"
-                className="block text-xs font-semibold tracking-wide text-[#4a3628]"
-              >
-                Nail Inspiration / Notes (optional)
-              </label>
-              <textarea
-                id="customer-notes"
-                rows={3}
-                maxLength={500}
-                value={notes}
-                onChange={(e) =>
-                  handleFieldChange("notes", e.target.value, setNotes)
-                }
-                onBlur={(e) => handleFieldBlur("notes", e.target.value)}
-                aria-invalid={Boolean(fieldErrors.notes)}
-                aria-describedby={
-                  fieldErrors.notes ? "customer-notes-error" : undefined
-                }
-                placeholder="Your preferred nail shape, length, or inspo notes..."
-                className={`bg-surface mt-1.5 w-full rounded-xl border px-3.5 py-2.5 text-sm text-[#2b1b12] placeholder:text-[#8c7a6b] ${
-                  fieldErrors.notes
-                    ? "border-red-700 focus:border-red-700"
-                    : "border-[#2b1b12]/15"
-                }`}
-              />
-              {fieldErrors.notes ? (
-                <p
-                  id="customer-notes-error"
-                  className="mt-1 text-xs text-red-800"
-                >
-                  {fieldErrors.notes}
-                </p>
-              ) : null}
-            </div>
-
-            <div className="flex items-start gap-3 rounded-2xl border border-[#2b1b12]/12 bg-[#f5efe6] px-4 py-3 text-xs leading-relaxed text-[#5c493a]">
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
-                className="mt-0.5 h-4 w-4 shrink-0 text-[#7a4e36]"
-              >
-                <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
-                <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
-                <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
-              </svg>
-              <p>
-                <span className="font-semibold text-[#2b1b12]">
-                  Sending nail inspiration?
-                </span>{" "}
-                After booking, message us on Instagram at{" "}
-                <a
-                  href={
-                    siteConfig.socials[0]?.href ??
-                    "https://www.instagram.com/curedbypat.x/"
-                  }
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="font-semibold text-[#3a271c] underline decoration-[#3a271c]/40 underline-offset-2 transition-colors hover:text-[#7a4e36]"
-                >
-                  {siteConfig.socials[0]?.label ?? "@curedbypat.x"}
-                </a>{" "}
-                with your booking confirmation and nail inspo photo.
-              </p>
             </div>
 
             <button
