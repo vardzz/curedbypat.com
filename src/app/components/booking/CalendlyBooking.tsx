@@ -17,6 +17,7 @@ import {
   ImagePlus,
   Loader2,
   MapPin,
+  QrCode,
   X,
 } from "lucide-react";
 import {
@@ -1169,6 +1170,44 @@ export function CalendlyBooking() {
                   }}
                   className="sr-only"
                 />
+              </div>
+            </div>
+
+            {/* Downpayment QR Placeholders (GCash & GoTyme) */}
+            <div className="rounded-2xl border border-[#2b1b12]/12 bg-[#faf6f0] p-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <p className="text-xs font-semibold tracking-wide text-[#4a3628]">
+                  Downpayment Payment QR (GCash / GoTyme)
+                </p>
+                <span className="text-[11px] font-medium text-[#7a4e36]">
+                  Minimum ₱500 downpayment
+                </span>
+              </div>
+
+              <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <div className="bg-surface flex flex-col items-center rounded-xl border border-[#2b1b12]/10 p-3.5 text-center">
+                  <span className="text-[11px] font-semibold tracking-[0.14em] text-[#4a3628] uppercase">
+                    GCash
+                  </span>
+                  <div className="mt-2.5 flex h-36 w-36 flex-col items-center justify-center gap-1.5 rounded-xl border border-dashed border-[#2b1b12]/25 bg-[#faf6f0] p-3 text-[#6b5747]">
+                    <QrCode className="h-8 w-8 text-[#7a4e36]" aria-hidden="true" />
+                    <span className="text-[11px] leading-tight">
+                      GCash QR code placeholder
+                    </span>
+                  </div>
+                </div>
+
+                <div className="bg-surface flex flex-col items-center rounded-xl border border-[#2b1b12]/10 p-3.5 text-center">
+                  <span className="text-[11px] font-semibold tracking-[0.14em] text-[#4a3628] uppercase">
+                    GoTyme
+                  </span>
+                  <div className="mt-2.5 flex h-36 w-36 flex-col items-center justify-center gap-1.5 rounded-xl border border-dashed border-[#2b1b12]/25 bg-[#faf6f0] p-3 text-[#6b5747]">
+                    <QrCode className="h-8 w-8 text-[#7a4e36]" aria-hidden="true" />
+                    <span className="text-[11px] leading-tight">
+                      GoTyme QR code placeholder
+                    </span>
+                  </div>
+                </div>
               </div>
             </div>
 
