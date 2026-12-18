@@ -13,7 +13,6 @@ import {
   ChevronLeft,
   ChevronRight,
   Clock,
-  Download,
   Globe,
   ImagePlus,
   Loader2,
@@ -157,6 +156,7 @@ export function CalendlyBooking() {
   const [cancellationAgreed, setCancellationAgreed] = useState(false);
   const [liabilityAgreed, setLiabilityAgreed] = useState(false);
   const [paymentMethod, setPaymentMethod] = useState<"gcash" | "gotyme">("gcash");
+  const [qrModalOpen, setQrModalOpen] = useState(false);
   const [nailInspoFiles, setNailInspoFiles] = useState<File[]>([]);
   const [downpaymentFile, setDownpaymentFile] = useState<File | null>(null);
   const [website, setWebsite] = useState("");
@@ -277,6 +277,15 @@ export function CalendlyBooking() {
       formStartedAtRef.current = Date.now();
     }
   }, [step]);
+
+  useEffect(() => {
+    if (!qrModalOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setQrModalOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [qrModalOpen]);
 
   const handleConfirmSlot = (timeValue: string) => {
     setSelectedTime(timeValue);
@@ -1221,7 +1230,12 @@ export function CalendlyBooking() {
               </div>
 
               <div className="mt-4 flex flex-col items-center">
-                <div className="flex w-full max-w-[260px] items-center justify-center overflow-hidden rounded-2xl border border-[#2b1b12]/10 bg-white p-3 shadow-[0_6px_20px_rgba(43,27,18,0.05)]">
+                <button
+                  type="button"
+                  onClick={() => setQrModalOpen(true)}
+                  aria-label={`Enlarge ${paymentMethod === "gcash" ? "GCash" : "GoTyme"} QR code to screenshot`}
+                  className="group flex w-full max-w-[260px] cursor-pointer items-center justify-center overflow-hidden rounded-2xl border border-[#2b1b12]/10 bg-white p-3 shadow-[0_6px_20px_rgba(43,27,18,0.05)] transition-all hover:border-[#3a271c]/35 hover:shadow-[0_10px_28px_rgba(43,27,18,0.1)]"
+                >
                   {paymentMethod === "gcash" ? (
                     <Image
                       src="/brand/gcash-qr.webp"
@@ -1229,7 +1243,7 @@ export function CalendlyBooking() {
                       width={848}
                       height={1533}
                       quality={100}
-                      className="max-h-72 w-auto object-contain"
+                      className="max-h-72 w-auto object-contain transition-transform duration-300 group-hover:scale-[1.02]"
                     />
                   ) : (
                     <Image
@@ -1238,29 +1252,14 @@ export function CalendlyBooking() {
                       width={943}
                       height={1239}
                       quality={100}
-                      className="max-h-72 w-auto object-contain"
+                      className="max-h-72 w-auto object-contain transition-transform duration-300 group-hover:scale-[1.02]"
                     />
                   )}
-                </div>
+                </button>
 
-                <a
-                  href={
-                    paymentMethod === "gcash"
-                      ? "/brand/gcash-qr.webp"
-                      : "/brand/gotyme-qr.webp"
-                  }
-                  download={
-                    paymentMethod === "gcash"
-                      ? "curedbypat-gcash-qr.webp"
-                      : "curedbypat-gotyme-qr.webp"
-                  }
-                  className="bg-surface mt-3 inline-flex min-h-[36px] items-center gap-1.5 rounded-full border border-[#2b1b12]/15 px-4 text-xs font-semibold text-[#3a271c] transition-colors hover:bg-[#efe5d8]"
-                >
-                  <Download className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>
-                    Save {paymentMethod === "gcash" ? "GCash" : "GoTyme"} QR
-                  </span>
-                </a>
+                <p className="mt-2.5 text-[11px] font-medium text-[#6b5747]">
+                  Tap QR code to enlarge and screenshot
+                </p>
               </div>
             </div>
 
@@ -1482,6 +1481,60 @@ export function CalendlyBooking() {
           setStep("calendar");
         }}
       />
+
+      {qrModalOpen ? (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={`${paymentMethod === "gcash" ? "GCash" : "GoTyme"} QR code`}
+          onClick={(e) => {
+            if (e.target === e.currentTarget) {
+              setQrModalOpen(false);
+            }
+          }}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#1e1b18]/75 p-4 backdrop-blur-xs"
+        >
+          <div className="relative w-full max-w-sm rounded-3xl border border-[#2b1b12]/15 bg-[#faf6f0] p-5 text-center text-[#2b1b12] shadow-[0_28px_80px_rgba(30,27,24,0.35)]">
+            <button
+              type="button"
+              onClick={() => setQrModalOpen(false)}
+              aria-label="Close QR code modal"
+              className="bg-surface absolute top-4 right-4 inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#2b1b12]/15 text-[#2b1b12] transition-colors hover:bg-[#efe5d8]"
+            >
+              <X className="h-4 w-4" aria-hidden="true" />
+            </button>
+
+            <p className="text-[11px] font-semibold tracking-[0.18em] text-[#7a4e36] uppercase">
+              {paymentMethod === "gcash" ? "GCash" : "GoTyme"} Payment QR
+            </p>
+            <p className="mt-1 text-xs text-[#5c493a]">
+              Screenshot this QR code to pay your ₱500 downpayment
+            </p>
+
+            <div className="mt-4 flex items-center justify-center overflow-hidden rounded-2xl border border-[#2b1b12]/10 bg-white p-4">
+              {paymentMethod === "gcash" ? (
+                <Image
+                  src="/brand/gcash-qr.webp"
+                  alt="GCash QR code for Cured by Pat downpayment"
+                  width={848}
+                  height={1533}
+                  quality={100}
+                  className="max-h-[65dvh] w-auto object-contain"
+                />
+              ) : (
+                <Image
+                  src="/brand/gotyme-qr.webp"
+                  alt="GoTyme QR code for Cured by Pat downpayment"
+                  width={943}
+                  height={1239}
+                  quality={100}
+                  className="max-h-[65dvh] w-auto object-contain"
+                />
+              )}
+            </div>
+          </div>
+        </div>
+      ) : null}
 
       {toastError ? (
         <div
