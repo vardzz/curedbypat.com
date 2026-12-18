@@ -1495,15 +1495,6 @@ export function CalendlyBooking() {
           className="fixed inset-0 z-50 flex items-center justify-center bg-[#1e1b18]/75 p-4 backdrop-blur-xs"
         >
           <div className="relative w-full max-w-sm rounded-3xl border border-[#2b1b12]/15 bg-[#faf6f0] p-5 text-center text-[#2b1b12] shadow-[0_28px_80px_rgba(30,27,24,0.35)]">
-            <button
-              type="button"
-              onClick={() => setQrModalOpen(false)}
-              aria-label="Close QR code modal"
-              className="bg-surface absolute top-4 right-4 inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#2b1b12]/15 text-[#2b1b12] transition-colors hover:bg-[#efe5d8]"
-            >
-              <X className="h-4 w-4" aria-hidden="true" />
-            </button>
-
             <p className="text-[11px] font-semibold tracking-[0.18em] text-[#7a4e36] uppercase">
               {paymentMethod === "gcash" ? "GCash" : "GoTyme"} Payment QR
             </p>
@@ -1532,6 +1523,10 @@ export function CalendlyBooking() {
                 />
               )}
             </div>
+
+            <p className="mt-3 text-[11px] text-[#6b5747]">
+              Tap outside to close
+            </p>
           </div>
         </div>
       ) : null}
