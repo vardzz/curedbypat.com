@@ -156,6 +156,7 @@ export function CalendlyBooking() {
   const [claimPiercingPromo, setClaimPiercingPromo] = useState(false);
   const [cancellationAgreed, setCancellationAgreed] = useState(false);
   const [liabilityAgreed, setLiabilityAgreed] = useState(false);
+  const [paymentMethod, setPaymentMethod] = useState<"gcash" | "gotyme">("gcash");
   const [nailInspoFiles, setNailInspoFiles] = useState<File[]>([]);
   const [downpaymentFile, setDownpaymentFile] = useState<File | null>(null);
   const [website, setWebsite] = useState("");
@@ -1173,65 +1174,93 @@ export function CalendlyBooking() {
               </div>
             </div>
 
-            {/* Downpayment QR Codes (GCash & GoTyme) */}
-            <div className="rounded-2xl border border-[#2b1b12]/12 bg-[#faf6f0] p-4">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <p className="text-xs font-semibold tracking-wide text-[#4a3628]">
-                  Downpayment Payment QR (GCash / GoTyme)
-                </p>
-                <span className="text-[11px] font-medium text-[#7a4e36]">
-                  Minimum ₱500 downpayment
-                </span>
+            {/* Downpayment QR Codes (GCash / GoTyme toggle) */}
+            <div className="rounded-2xl border border-[#2b1b12]/12 bg-[#faf6f0] p-4 sm:p-5">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <p className="text-xs font-semibold tracking-wide text-[#4a3628]">
+                    Downpayment Payment QR
+                  </p>
+                  <p className="mt-0.5 text-[11px] font-medium text-[#7a4e36]">
+                    Minimum ₱500 downpayment required
+                  </p>
+                </div>
+
+                <div
+                  role="tablist"
+                  aria-label="Payment channel"
+                  className="inline-flex rounded-full border border-[#2b1b12]/15 bg-[#efe5d8]/70 p-1"
+                >
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={paymentMethod === "gcash"}
+                    onClick={() => setPaymentMethod("gcash")}
+                    className={`min-h-[32px] rounded-full px-4 text-xs font-semibold transition-colors ${
+                      paymentMethod === "gcash"
+                        ? "bg-[#3a271c] text-[#faf7f4] shadow-xs"
+                        : "text-[#5c493a] hover:text-[#2b1b12]"
+                    }`}
+                  >
+                    GCash
+                  </button>
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={paymentMethod === "gotyme"}
+                    onClick={() => setPaymentMethod("gotyme")}
+                    className={`min-h-[32px] rounded-full px-4 text-xs font-semibold transition-colors ${
+                      paymentMethod === "gotyme"
+                        ? "bg-[#3a271c] text-[#faf7f4] shadow-xs"
+                        : "text-[#5c493a] hover:text-[#2b1b12]"
+                    }`}
+                  >
+                    GoTyme
+                  </button>
+                </div>
               </div>
 
-              <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <div className="bg-surface flex flex-col items-center rounded-xl border border-[#2b1b12]/10 p-3.5 text-center">
-                  <span className="text-[11px] font-semibold tracking-[0.14em] text-[#4a3628] uppercase">
-                    GCash
-                  </span>
-                  <div className="mt-2.5 flex h-64 w-full items-center justify-center overflow-hidden rounded-xl border border-[#2b1b12]/10 bg-white p-2">
+              <div className="mt-4 flex flex-col items-center">
+                <div className="flex w-full max-w-[260px] items-center justify-center overflow-hidden rounded-2xl border border-[#2b1b12]/10 bg-white p-3 shadow-[0_6px_20px_rgba(43,27,18,0.05)]">
+                  {paymentMethod === "gcash" ? (
                     <Image
                       src="/brand/gcash-qr.webp"
                       alt="GCash QR code for Cured by Pat downpayment"
-                      width={1170}
-                      height={2259}
+                      width={848}
+                      height={1533}
                       quality={100}
-                      className="h-full w-auto object-contain"
+                      className="max-h-72 w-auto object-contain"
                     />
-                  </div>
-                  <a
-                    href="/brand/gcash-qr.webp"
-                    download="curedbypat-gcash-qr.webp"
-                    className="mt-2.5 inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#7a4e36] hover:text-[#3a271c]"
-                  >
-                    <Download className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>Save GCash QR</span>
-                  </a>
-                </div>
-
-                <div className="bg-surface flex flex-col items-center rounded-xl border border-[#2b1b12]/10 p-3.5 text-center">
-                  <span className="text-[11px] font-semibold tracking-[0.14em] text-[#4a3628] uppercase">
-                    GoTyme
-                  </span>
-                  <div className="mt-2.5 flex h-64 w-full items-center justify-center overflow-hidden rounded-xl border border-[#2b1b12]/10 bg-white p-2">
+                  ) : (
                     <Image
                       src="/brand/gotyme-qr.webp"
                       alt="GoTyme QR code for Cured by Pat downpayment"
-                      width={1170}
-                      height={1443}
+                      width={943}
+                      height={1239}
                       quality={100}
-                      className="h-full w-auto object-contain"
+                      className="max-h-72 w-auto object-contain"
                     />
-                  </div>
-                  <a
-                    href="/brand/gotyme-qr.webp"
-                    download="curedbypat-gotyme-qr.webp"
-                    className="mt-2.5 inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#7a4e36] hover:text-[#3a271c]"
-                  >
-                    <Download className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>Save GoTyme QR</span>
-                  </a>
+                  )}
                 </div>
+
+                <a
+                  href={
+                    paymentMethod === "gcash"
+                      ? "/brand/gcash-qr.webp"
+                      : "/brand/gotyme-qr.webp"
+                  }
+                  download={
+                    paymentMethod === "gcash"
+                      ? "curedbypat-gcash-qr.webp"
+                      : "curedbypat-gotyme-qr.webp"
+                  }
+                  className="bg-surface mt-3 inline-flex min-h-[36px] items-center gap-1.5 rounded-full border border-[#2b1b12]/15 px-4 text-xs font-semibold text-[#3a271c] transition-colors hover:bg-[#efe5d8]"
+                >
+                  <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>
+                    Save {paymentMethod === "gcash" ? "GCash" : "GoTyme"} QR
+                  </span>
+                </a>
               </div>
             </div>
 
