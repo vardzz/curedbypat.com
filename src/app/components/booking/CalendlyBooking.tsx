@@ -13,11 +13,11 @@ import {
   ChevronLeft,
   ChevronRight,
   Clock,
+  Download,
   Globe,
   ImagePlus,
   Loader2,
   MapPin,
-  QrCode,
   X,
 } from "lucide-react";
 import {
@@ -1173,7 +1173,7 @@ export function CalendlyBooking() {
               </div>
             </div>
 
-            {/* Downpayment QR Placeholders (GCash & GoTyme) */}
+            {/* Downpayment QR Codes (GCash & GoTyme) */}
             <div className="rounded-2xl border border-[#2b1b12]/12 bg-[#faf6f0] p-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <p className="text-xs font-semibold tracking-wide text-[#4a3628]">
@@ -1189,24 +1189,48 @@ export function CalendlyBooking() {
                   <span className="text-[11px] font-semibold tracking-[0.14em] text-[#4a3628] uppercase">
                     GCash
                   </span>
-                  <div className="mt-2.5 flex h-36 w-36 flex-col items-center justify-center gap-1.5 rounded-xl border border-dashed border-[#2b1b12]/25 bg-[#faf6f0] p-3 text-[#6b5747]">
-                    <QrCode className="h-8 w-8 text-[#7a4e36]" aria-hidden="true" />
-                    <span className="text-[11px] leading-tight">
-                      GCash QR code placeholder
-                    </span>
+                  <div className="mt-2.5 flex h-64 w-full items-center justify-center overflow-hidden rounded-xl border border-[#2b1b12]/10 bg-white p-2">
+                    <Image
+                      src="/brand/gcash-qr.webp"
+                      alt="GCash QR code for Cured by Pat downpayment"
+                      width={1170}
+                      height={2259}
+                      quality={100}
+                      className="h-full w-auto object-contain"
+                    />
                   </div>
+                  <a
+                    href="/brand/gcash-qr.webp"
+                    download="curedbypat-gcash-qr.webp"
+                    className="mt-2.5 inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#7a4e36] hover:text-[#3a271c]"
+                  >
+                    <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>Save GCash QR</span>
+                  </a>
                 </div>
 
                 <div className="bg-surface flex flex-col items-center rounded-xl border border-[#2b1b12]/10 p-3.5 text-center">
                   <span className="text-[11px] font-semibold tracking-[0.14em] text-[#4a3628] uppercase">
                     GoTyme
                   </span>
-                  <div className="mt-2.5 flex h-36 w-36 flex-col items-center justify-center gap-1.5 rounded-xl border border-dashed border-[#2b1b12]/25 bg-[#faf6f0] p-3 text-[#6b5747]">
-                    <QrCode className="h-8 w-8 text-[#7a4e36]" aria-hidden="true" />
-                    <span className="text-[11px] leading-tight">
-                      GoTyme QR code placeholder
-                    </span>
+                  <div className="mt-2.5 flex h-64 w-full items-center justify-center overflow-hidden rounded-xl border border-[#2b1b12]/10 bg-white p-2">
+                    <Image
+                      src="/brand/gotyme-qr.webp"
+                      alt="GoTyme QR code for Cured by Pat downpayment"
+                      width={1170}
+                      height={1443}
+                      quality={100}
+                      className="h-full w-auto object-contain"
+                    />
                   </div>
+                  <a
+                    href="/brand/gotyme-qr.webp"
+                    download="curedbypat-gotyme-qr.webp"
+                    className="mt-2.5 inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#7a4e36] hover:text-[#3a271c]"
+                  >
+                    <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>Save GoTyme QR</span>
+                  </a>
                 </div>
               </div>
             </div>
